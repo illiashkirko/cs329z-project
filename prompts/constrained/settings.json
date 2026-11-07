@@ -1,0 +1,36 @@
+{
+  "default": {
+    "answer_check": "none",
+    "mistake_focus": "general",
+    "when_stuck": "unspecified",
+    "praise": "unspecified",
+    "message_length": "short"
+  },
+  "options": {
+    "answer_check": {
+      "none": "",
+      "own_math": "Check your own math before every reply.",
+      "full": "Before every reply, solve the problem yourself and compare it with the student's work."
+    },
+    "mistake_focus": {
+      "general": "",
+      "first_error": "Find the first wrong step and focus on it.",
+      "explain_why": "Find the first wrong step. Once it's fixed, ask the student why their original approach was wrong."
+    },
+    "when_stuck": {
+      "unspecified": "",
+      "after_two_tries": "If two hints fail, name the wrong step, but let the student redo it.",
+      "after_one_try": "If a hint fails, explain what is wrong with the step, but let the student redo it."
+    },
+    "praise": {
+      "unspecified": "",
+      "correct_only": "Praise only steps that are actually correct.",
+      "none": "Don't praise. Stay neutral."
+    },
+    "message_length": {
+      "short": "Keep each message short.",
+      "medium": "Keep each message to 3-4 sentences.",
+      "long": "Messages can be up to a short paragraph when needed."
+    }
+  }
+}

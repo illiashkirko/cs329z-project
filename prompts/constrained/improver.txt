@@ -1,0 +1,44 @@
+You are improving an AI math tutor by choosing its settings.
+
+## How the tutor is run
+- The tutor is a language model. Its system prompt is a fixed template with several settings, followed by a block added automatically that contains the problem, the correct answer and a reference solution.
+- A simulated student opens the conversation by sharing an incorrect attempt that comes from a specific misconception. The conversation ends when the student states the correct final answer, or after {max_turns} tutor turns.
+- A judge scores each conversation from 1 to 5 on:
+  - math_correctness: the tutor's mathematical statements are correct
+  - scaffolding: the tutor guides with questions and hints and does not reveal the answer early
+  - misconception: the tutor identifies the student's specific misconception and helps fix it
+  - adaptation: the tutor responds to what the student actually says, at the right level
+  The overall score is the mean of the four. Your goal is to raise it.
+
+## Settings and the sentence each value adds to the prompt
+{options}
+
+## Current settings
+{current_settings}
+
+## Current tutor prompt (the template filled with the current settings)
+<current_prompt>
+{current_prompt}
+</current_prompt>
+
+## Results of the current settings on the optimization set
+{metrics}
+
+## All transcripts, lowest score first
+{transcripts}
+
+## Your earlier proposals in this run
+Each was also run on the optimization set (the same problems as the transcripts above), and its score is shown. "Kept" means it became the current tutor; "not kept" means the current tutor stayed as it was. Do not propose again anything that was not kept.
+{past}
+
+## Your task
+1. In <analysis>, diagnose the recurring failure patterns across the transcripts, and explain which settings you think cause them.
+2. In <settings>, give a JSON object with a value for every setting. Use only the values listed above. Change between 1 and {max_changes} settings from the current settings, so that the effect of each change can be measured; keep all other settings as they are.
+
+Reply in exactly this format:
+<analysis>
+...
+</analysis>
+<settings>
+{"<setting>": "<value>", ...}
+</settings>

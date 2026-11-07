@@ -1,0 +1,47 @@
+[
+  {
+    "iter": 0,
+    "version": "v0",
+    "val": 2.191666666666667,
+    "accepted": true
+  },
+  {
+    "iter": 1,
+    "version": "v1",
+    "parent": "v0",
+    "val": 2.4,
+    "val_current": 2.191666666666667,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 45739,
+      "completion_tokens": 1684,
+      "cost": 0.108318
+    }
+  },
+  {
+    "iter": 2,
+    "version": "v2",
+    "parent": "v1",
+    "val": 2.691666666666667,
+    "val_current": 2.4,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 46038,
+      "completion_tokens": 1538,
+      "cost": 0.107456
+    }
+  },
+  {
+    "iter": 3,
+    "version": "v3",
+    "parent": "v2",
+    "val": 2.075,
+    "val_current": 2.691666666666667,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 49323,
+      "completion_tokens": 1677,
+      "cost": 0.115416
+    }
+  }
+]
