@@ -3,13 +3,15 @@ src/constrained.py) decides what a tutor is and how Claude proposes a new one.
 
 Usage: python -m src.loop --run-id prompt_only --mode prompt_only|constrained [--steps 3]
 Rerunning the same command resumes: finished evaluations and improver calls are reused.
+--replay reruns a finished run from its saved files with all API calls blocked, e.g.
+    python -m src.loop --run-dir examples/constrained --mode constrained --replay
 """
 
 import argparse
 import json
 from pathlib import Path
 
-from src import config, constrained, prompt_only
+from src import config, constrained, llm, prompt_only
 from src.evaluate import evaluate, metrics
 
 MODES = {"prompt_only": prompt_only, "constrained": constrained}
@@ -61,13 +63,20 @@ def run(run_dir: Path, n_steps: int = config.STEP_BUDGET, mode: str = "prompt_on
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--run-id", help="run folder under runs/")
+    target.add_argument("--run-dir", type=Path, help="any run folder, e.g. examples/constrained")
     parser.add_argument("--mode", required=True, choices=list(MODES))
     parser.add_argument("--steps", type=int, default=config.STEP_BUDGET,
                         help=f"optimization steps (default: the shared budget, {config.STEP_BUDGET})")
+    parser.add_argument("--replay", action="store_true",
+                        help="rerun a finished run from its saved files; any API call is an error")
     args = parser.parse_args()
-    config.check_ready()
-    run(config.RUNS_DIR / args.run_id, args.steps, args.mode)
+    if args.replay:
+        llm.block_calls()
+    else:
+        config.check_ready()
+    run(args.run_dir or config.RUNS_DIR / args.run_id, args.steps, args.mode)
 
 
 if __name__ == "__main__":

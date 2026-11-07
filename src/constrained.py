@@ -37,20 +37,19 @@ def to_prompt(settings: dict) -> str:
 
 
 def propose(current: dict, opt_records: list, run_dir: Path, i: int, past: list):
-    """Ask Claude for new settings that change 1 to MAX_SETTING_CHANGES settings and repeat no
-    earlier candidate. `past` lists the earlier candidates in this run (shown with their
+    """Ask Claude for new settings that change at least one setting and repeat no earlier
+    candidate. `past` lists the earlier candidates in this run (shown with their
     optimization-split scores).
     Saves Claude's reply to improver_iter{i}.txt, the settings to prompts/v{i}.json and the
     filled prompt to prompts/v{i}.txt. Returns (settings, usage). An invalid reply gets one
     retry that tells Claude what was wrong (saved to improver_iter{i}_retry.txt)."""
     options = load_settings()["options"]
     options_text = "\n".join(
-        f"- {name}:\n" + "\n".join(f"  - {value}: {sentence}" for value, sentence in values.items())
+        f"- {name}:\n" + "\n".join(f"  - {value}: {sentence or '(adds no sentence)'}" for value, sentence in values.items())
         for name, values in options.items())
     prompt = config.fill_prompt("constrained/improver.txt", options=options_text,
                                 current_settings=json.dumps(current),
                                 current_prompt=to_prompt(current).strip(),
-                                max_changes=config.MAX_SETTING_CHANGES,
                                 past="\n".join(f"- {p['version']}: {json.dumps(p['tutor'])} "
                                                 f"({'kept' if p['accepted'] else 'not kept'}; "
                                                 f"optimization score {improver.score_text(p['opt'])})"
@@ -71,9 +70,8 @@ def propose(current: dict, opt_records: list, run_dir: Path, i: int, past: list)
             error = "there is no valid JSON object inside <settings>...</settings>"
         elif set(settings) != set(options) or any(v not in options[k] for k, v in settings.items()):
             error = f"invalid settings {settings}"
-        elif not 1 <= n_changed <= config.MAX_SETTING_CHANGES:
-            error = (f"it changes {n_changed} settings, but must change between 1 and "
-                     f"{config.MAX_SETTING_CHANGES}")
+        elif n_changed == 0:
+            error = "it changes no settings, but must change at least one"
         elif any(settings == p["tutor"] for p in past):
             error = "these settings were already proposed earlier in this run"
         else:

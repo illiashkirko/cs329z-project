@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor Run Viewer</title>
+<!-- Template for src/demo.py, which replaces __DATA__ with the saved runs. -->
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #1f2328; --muted: #5f6873; --faint: #8a929c;
+  --line: #dde1e6; --accent: #3b6fc4; --accent-soft: #e8effa; --kept: #1a7f37; --kept-soft: #e3f4e8;
+  --rejected: #b42318; --rejected-soft: #fbe9e7; --ins: #d9f2df;
+  --student: #eef0f3; --tutor: #e8effa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c; --surface: #1d2126; --ink: #e6e9ed; --muted: #a3abb5; --faint: #7d8590;
+    --line: #333a42; --accent: #7aa7f0; --accent-soft: #23314a; --kept: #5cc27a; --kept-soft: #1d3326;
+    --rejected: #f08a7e; --rejected-soft: #3d2320; --ins: #1f3a28;
+    --student: #262b31; --tutor: #23314a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 36px 0 12px; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.tabs button { font: inherit; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card + .card { margin-top: 12px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.step-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; margin-bottom: 10px; }
+.step-head strong { font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+.badge.kept { background: var(--kept-soft); color: var(--kept); }
+.badge.rejected { background: var(--rejected-soft); color: var(--rejected); }
+.flow { color: var(--muted); font-size: 14px; }
+.flow b { color: var(--ink); font-weight: 600; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); margin: 14px 0 6px; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+details summary { cursor: pointer; color: var(--accent); margin-top: 6px; }
+.diff ins { background: var(--ins); text-decoration: none; border-radius: 3px; }
+details ul { margin: 6px 0; padding-left: 20px; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td { padding: 5px 8px 5px 0; vertical-align: top; border-top: 1px solid var(--line); }
+td.k { font-family: ui-monospace, Menlo, monospace; font-size: 13px; white-space: nowrap; width: 1%; padding-right: 18px; }
+td.v { white-space: nowrap; width: 1%; padding-right: 18px; }
+tr.same td { color: var(--faint); }
+tr.changed td.v { font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 12px; }
+.controls label { color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; min-width: 0; }
+@media (max-width: 760px) { .controls label { width: 100%; } .controls select { flex: 1; width: 100%; } }
+select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); max-width: 100%; min-width: 0; }
+#problem-select { max-width: min(520px, 100%); }
+.scenario dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.scenario dt { color: var(--muted); }
+.scenario dd { margin: 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+.score { font-size: 22px; font-weight: 600; }
+.dims { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.dims span { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; color: var(--muted); }
+.comment { font-style: italic; color: var(--muted); margin: 6px 0 12px; }
+.msg { border-radius: 10px; padding: 8px 11px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.msg.student { background: var(--student); margin-right: 12%; }
+.msg.tutor { background: var(--tutor); margin-left: 12%; }
+.msg .who { display: block; font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.note { color: var(--faint); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Self-improving AI math tutor</h1>
+  <p class="sub">Two saved runs, replayed through the real improvement loop with no API calls.
+    Pick a scope, follow Claude's changes step by step, then compare conversations on the same problem.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <h2>Improvement loop</h2>
+  <div class="card chart" id="chart"></div>
+  <div id="steps" style="margin-top:12px"></div>
+
+  <h2>Compare conversations</h2>
+  <div class="card">
+    <div class="controls">
+      <label>Problem <select id="problem-select"></select></label>
+      <label>Left <select id="left-select"></select></label>
+      <label>Right <select id="right-select"></select></label>
+    </div>
+    <div class="scenario" id="scenario"></div>
+  </div>
+  <div class="cols" id="cols"></div>
+  <p class="note">Scores are the optimization judge's (1–5) on the 30 validation problems. The tutor never sees the misconception; the simulated student plays it.</p>
+</main>
+<script>
+const RUNS = __DATA__;
+const DIMS = ["math_correctness", "scaffolding", "misconception", "adaptation"];
+let run = RUNS.find(r => location.hash === "#" + r.mode) || RUNS[0];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+const pct = x => Math.round(x * 100) + "%";
+const f2 = x => x.toFixed(2);
+
+function renderTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.replaceChildren();
+  RUNS.forEach(r => {
+    const b = el("button", "", r.title);
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", r === run);
+    b.onclick = () => { run = r; history.replaceState(null, "", "#" + r.mode); renderAll(); };
+    tabs.append(b);
+  });
+}
+
+function renderChart() {
+  const all = RUNS.flatMap(r => r.steps.map(s => s.val));
+  const lo = Math.floor((Math.min(...all) - 0.15) * 5) / 5, hi = Math.ceil((Math.max(...all) + 0.15) * 5) / 5;
+  const box = document.getElementById("chart");
+  const W = Math.max(box.clientWidth - 38, 300), H = 260, L = 44, R = 24, T = 24, B = 36;
+  const x = i => L + i * (W - L - R) / (run.steps.length - 1);
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const css = getComputedStyle(document.documentElement);
+  const c = n => css.getPropertyValue(n).trim();
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Validation score after each step">`;
+  for (let t = lo; t <= hi + 1e-9; t += 0.2) {
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${c("--line")}"/>`;
+    svg += `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`;
+  }
+  let cur = run.steps[0].val, path = `M${x(0)},${y(cur)}`;
+  run.steps.forEach((s, i) => {
+    svg += `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${i === 0 ? "start" : "step " + i}</text>`;
+    if (i > 0) { if (s.accepted) cur = s.val; path += ` H${x(i)} V${y(cur)}`; }
+  });
+  svg += `<path d="${path}" fill="none" stroke="${c("--accent")}" stroke-width="2.5"/>`;
+  run.steps.forEach((s, i) => {
+    const fill = s.accepted ? c("--accent") : c("--surface");
+    svg += `<circle cx="${x(i)}" cy="${y(s.val)}" r="7" fill="${fill}" stroke="${c("--accent")}" stroke-width="2"><title>${s.version}: ${f2(s.val)}, success ${pct(s.success)}</title></circle>`;
+    svg += `<text x="${x(i) + (i === 0 ? 10 : 0)}" y="${y(s.val) - 13}" text-anchor="${i === 0 ? "start" : "middle"}" style="fill:${c("--ink")};font-size:13px">${f2(s.val)}</text>`;
+  });
+  svg += `</svg>`;
+  box.innerHTML = svg;
+  box.append(el("div", "note", "Line: the current best tutor. Filled dot: candidate kept. Open dot: candidate rejected. Hover a dot for its success rate."));
+}
+
+function renderTutor(parent, tutor) {
+  if (typeof tutor === "string") { parent.append(el("div", "text", tutor)); return; }
+  const t = el("table");
+  Object.entries(tutor).forEach(([k, v]) => {
+    const tr = el("tr", v === "none" ? "same" : "changed");
+    tr.append(el("td", "k", k), el("td", "v", v));
+    t.append(tr);
+  });
+  parent.append(t);
+}
+
+function renderChange(parent, ch) {
+  if (ch.kind === "settings") {
+    const t = el("table");
+    ch.rows.forEach(r => {
+      const same = r.before === r.after;
+      const tr = el("tr", same ? "same" : "changed");
+      tr.append(el("td", "k", r.name), el("td", "v", same ? r.after : `${r.before} → ${r.after}`),
+                el("td", "", same ? "" : (r.sentence || "(adds no sentence)")));
+      t.append(tr);
+    });
+    parent.append(t);
+    return;
+  }
+  const added = ch.new.filter(([op]) => op === "+").length;
+  parent.append(el("div", "note", `${ch.words_before} → ${ch.words_after} words · ${added} sentences added or reworded (highlighted) · ${ch.removed.length} removed`));
+  const d = el("div", "text diff");
+  ch.new.forEach(([op, text]) => d.append(op === "=" ? document.createTextNode(text) : el("ins", "", text)));
+  const det = el("details");
+  det.append(el("summary", "", "Show the new prompt"), d);
+  parent.append(det);
+  if (ch.removed.length) {
+    const rem = el("details");
+    const list = el("ul");
+    ch.removed.forEach(s => list.append(el("li", "", s)));
+    rem.append(el("summary", "", `Show the ${ch.removed.length} removed sentences`), list);
+    parent.append(rem);
+  }
+}
+
+function renderSteps() {
+  const box = document.getElementById("steps");
+  box.replaceChildren();
+  run.steps.forEach(s => {
+    const card = el("div", "card");
+    const head = el("div", "step-head");
+    if (s.iter === 0) {
+      head.append(el("strong", "", "Start: tutor v0"),
+                  el("span", "flow", `validation ${f2(s.val)} · success ${pct(s.success)}`));
+      card.append(head, el("div", "label", run.mode === "constrained" ? "Starting settings (= the original prompt)" : "Starting prompt"));
+      renderTutor(card, s.tutor);
+    } else {
+      head.append(el("strong", "", `Step ${s.iter}: candidate ${s.version}`),
+                  el("span", "badge " + (s.accepted ? "kept" : "rejected"), s.accepted ? "kept" : "rejected"));
+      const flow = el("div", "flow");
+      flow.innerHTML = `Current tutor ${s.parent} on optimization problems: <b>${f2(s.opt_current)}</b> → Claude proposes ${s.version} → validation <b>${f2(s.val)}</b> vs current <b>${f2(s.val_current)}</b> · success ${pct(s.success)}`;
+      card.append(head, flow, el("div", "label", "Claude's diagnosis"));
+      const short = s.analysis.length > 450 ? s.analysis.slice(0, 450).replace(/\s+\S*$/, "") + " …" : s.analysis;
+      card.append(el("div", "text", short));
+      if (short !== s.analysis) {
+        const det = el("details"); det.append(el("summary", "", "Read the full analysis"), el("div", "text", s.analysis));
+        card.append(det);
+      }
+      card.append(el("div", "label", run.mode === "constrained" ? "Settings Claude chose" : "Prompt change"));
+      renderChange(card, s.change);
+    }
+    box.append(card);
+  });
+}
+
+function versionLabel(v) {
+  const s = run.steps.find(s => s.version === v);
+  const tag = v === "v0" ? "start" : (s.accepted ? "kept" : "rejected");
+  return `${v} (${tag}${v === run.best ? ", best" : ""})`;
+}
+
+function fillSelect(sel, options, value) {
+  sel.replaceChildren();
+  options.forEach(([v, label]) => { const o = el("option", "", label); o.value = v; sel.append(o); });
+  sel.value = value;
+}
+
+function setupCompare() {
+  const versions = run.steps.map(s => s.version);
+  const bestCand = run.best !== "v0" ? run.best
+    : run.steps.slice(1).reduce((a, b) => (b.val > a.val ? b : a)).version;
+  fillSelect(document.getElementById("left-select"), versions.map(v => [v, versionLabel(v)]), "v0");
+  fillSelect(document.getElementById("right-select"), versions.map(v => [v, versionLabel(v)]), bestCand);
+  fillProblems();
+}
+
+function fillProblems() {
+  const lv = document.getElementById("left-select").value, rv = document.getElementById("right-select").value;
+  const diff = p => (p.conversations[rv]?.overall ?? 0) - (p.conversations[lv]?.overall ?? 0);
+  const sorted = [...run.problems].sort((a, b) => diff(b) - diff(a));
+  fillSelect(document.getElementById("problem-select"), sorted.map(p => {
+    const d = diff(p);
+    return [p.id, `${d >= 0 ? "+" : ""}${f2(d)} · ${p.problem.slice(0, 60)}…`];
+  }), sorted[0].id);
+  renderCompare();
+}
+
+function renderConversation(title, c) {
+  const card = el("div", "card");
+  if (!c) { card.append(el("strong", "", title), el("div", "note", "No conversation saved.")); return card; }
+  const head = el("div", "step-head");
+  head.append(el("strong", "", title), el("span", "score", f2(c.overall ?? 0)),
+              el("span", "badge " + (c.success ? "kept" : "rejected"),
+                 c.success ? `solved in ${c.n_turns} turns` : `not solved in ${c.n_turns} turns`));
+  const dims = el("div", "dims");
+  DIMS.forEach(d => dims.append(el("span", "", `${d.replace("_", " ")} ${c.scores ? c.scores[d] : "–"}`)));
+  card.append(head, dims, el("div", "comment", `Judge: ${c.comment}`));
+  c.messages.forEach(m => {
+    const msg = el("div", "msg " + m.role);
+    msg.append(el("span", "who", m.role), document.createTextNode(m.content));
+    card.append(msg);
+  });
+  return card;
+}
+
+function renderCompare() {
+  const id = document.getElementById("problem-select").value;
+  const p = run.problems.find(p => p.id === id);
+  const lv = document.getElementById("left-select").value, rv = document.getElementById("right-select").value;
+  const sc = document.getElementById("scenario");
+  sc.replaceChildren();
+  const dl = el("dl");
+  [["Problem", p.problem], ["Correct answer", p.answer], ["Student's answer", p.wrong_answer],
+   ["Misconception", p.misconception + " (only the student knows this)"]].forEach(([k, v]) => dl.append(el("dt", "", k), el("dd", "", v)));
+  sc.append(dl);
+  document.getElementById("cols").replaceChildren(
+    renderConversation(`Tutor ${versionLabel(lv)}`, p.conversations[lv]),
+    renderConversation(`Tutor ${versionLabel(rv)}`, p.conversations[rv]));
+}
+
+document.getElementById("problem-select").onchange = renderCompare;
+document.getElementById("left-select").onchange = fillProblems;
+document.getElementById("right-select").onchange = fillProblems;
+
+function renderAll() { renderTabs(); renderChart(); renderSteps(); setupCompare(); }
+renderAll();
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderChart, 150); });
+</script>
+</body>
+</html>

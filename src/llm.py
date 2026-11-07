@@ -28,10 +28,26 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+class CallsBlocked(RuntimeError):
+    pass
+
+
+_blocked = False
+
+
+def block_calls() -> None:
+    """Make every later chat() raise CallsBlocked: used to replay saved runs with no API calls."""
+    global _blocked
+    _blocked = True
+
+
 def chat(model, messages, temperature, usage=None, seed=None, json_mode=False) -> str:
     """One chat completion; returns the reply text. If `usage` is a dict, this call's
     prompt_tokens, completion_tokens and cost are added to it."""
     global _spent
+    if _blocked:
+        raise CallsBlocked(f"API calls are blocked (replay), but a {model} call was needed: "
+                           "a saved file is missing")
     cap = os.environ.get("CS329Z_BUDGET_USD")
     if cap and _spent >= float(cap):
         raise BudgetExceeded(f"Spent ${_spent:.2f} of the ${float(cap):.2f} cap set by "

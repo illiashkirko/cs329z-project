@@ -6,24 +6,33 @@ each conversation. We compare how much the agent may change, at the same budget 
 optimization steps:
 
 - **prompt-only**: rewrite the tutor's whole system prompt
-- **constrained**: pick values for a fixed set of prompt settings
+- **constrained**: pick one value for each of five teaching settings (hint timing, question
+  style, error approach, examples, praise); each value adds a fixed sentence to the prompt
 
 ## Try it without API credits
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                                      # full pipeline with a fake LLM
-python -m src.report --run-dir examples/prompt_only   # report for a saved run
+python -m src.demo     # replay two real saved runs and open an interactive viewer
+python -m pytest       # the whole pipeline with a fake LLM (25 tests)
 ```
 
-The report is written to `examples/prompt_only/report/`:
+`python -m src.demo` takes about a second and needs no API key:
 
-| File | Contents |
-|---|---|
-| `summary.md` | scores for every evaluation in the run |
-| `val_curve.png` | validation score after each step |
-| `prompt_diff.md` | the first accepted prompt change, with the agent's analysis |
-| `examples.md` | a good and a bad transcript |
+1. **Replay.** It reruns the real improvement loop on the two saved runs in `examples/`
+   (prompt-only and constrained, 3 steps each) with every API call blocked, so each
+   conversation, judge score and Claude reply comes from the saved files. For each step it
+   prints the current tutor's score, the first line of Claude's diagnosis, the change Claude
+   made, the candidate's validation score and whether it was kept.
+2. **Viewer.** It then writes `examples/viewer.html` and opens it in the browser (use
+   `--no-open` to skip that). For each run, the viewer shows:
+   - the validation score after each step;
+   - each step's full analysis by Claude, and the prompt or settings it proposed;
+   - any of the 30 validation problems, with two tutor versions side by side: the full
+     conversations, the judge's scores and comments, and whether the student solved it.
+
+To replay a single run in the terminal with the loop's own output:
+`python -m src.loop --run-dir examples/constrained --mode constrained --replay`.
 
 ## Setup for real runs
 
@@ -39,14 +48,10 @@ The report is written to `examples/prompt_only/report/`:
 python -m src.loop --run-id prompt_only --mode prompt_only
 python -m src.loop --run-id constrained --mode constrained
 
-# 2. Report for each run (no API calls)
-python -m src.report --run-id prompt_only
-python -m src.report --run-id constrained
-
-# 3. Final comparison on held-out problems, scored by the evaluation judge (about $1.50)
+# 2. Final comparison on held-out problems, scored by the evaluation judge (about $1.50)
 python -m src.heldout --runs prompt_only constrained
 
-# 4. Spending so far
+# 3. Spending so far
 python -m src.llm
 ```
 
@@ -56,7 +61,8 @@ python -m src.llm
   `ACCEPT_THRESHOLD`.
 - Every step makes the same calls in both modes, so the step budget is a fair comparison.
 - Rerunning a command resumes: finished evaluations and agent replies are reused.
-- Step 3 writes `runs/final/summary.md`. It compares the no-tutor baseline, the original
+  Add `--replay` to rerun a finished run with all API calls blocked.
+- Step 2 writes `runs/final/summary.md`. It compares the no-tutor baseline, the original
   prompt and each run's best tutor.
 
 To score a single prompt: `python -m src.evaluate --prompt <file> --split val --out <file.jsonl>`.
@@ -69,9 +75,9 @@ All settings are in `src/config.py`:
 |---|---|
 | `STEP_BUDGET` | optimization steps per run (3), the same for every mode |
 | `ACCEPT_THRESHOLD` | how much a candidate must beat the current tutor by (0.07) |
-| `MAX_SETTING_CHANGES` | settings a constrained candidate may change (2) |
 | `*_MODEL`, `*_TEMPERATURE` | models and temperatures |
 | `SPLIT_SIZES`, `MAX_TURNS` | data split sizes, turns per conversation |
+| `MAX_WORKERS` | conversations run in parallel (30) |
 
 Prompts are in `prompts/`: the student and judge are shared by both modes, and
 `prompts/prompt_only/` and `prompts/constrained/` hold each mode's tutor and agent prompts.
@@ -86,9 +92,10 @@ Prompts are in `prompts/`: the student and judge are shared by both modes, and
 | `src/conversation.py` | tutor and student replies, one full conversation |
 | `src/evaluate.py` | the judge; runs a prompt on a split |
 | `src/heldout.py` | final held-out comparison |
-| `src/report.py` | run report |
+| `src/demo.py`, `src/viewer_template.html` | the free demo: offline replay and the interactive viewer |
+| `src/report.py` | plots and tables for one run (`--run-id`) |
 | `src/data.py` | MathDial scenarios, splits, answer parsing |
 | `src/llm.py` | OpenRouter client, cost ledger, budget stop |
 | `src/config.py` | all settings |
 
-Outputs go to `runs/` (gitignored).
+Outputs go to `runs/` (gitignored). `examples/` holds the two saved runs used by the demo.

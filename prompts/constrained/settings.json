@@ -1,36 +1,41 @@
 {
   "default": {
-    "answer_check": "none",
-    "mistake_focus": "general",
-    "when_stuck": "unspecified",
-    "praise": "unspecified",
-    "message_length": "short"
+    "question_style": "none",
+    "error_approach": "none",
+    "examples": "none",
+    "hint_timing": "none",
+    "praise": "none"
   },
   "options": {
-    "answer_check": {
+    "question_style": {
       "none": "",
-      "own_math": "Check your own math before every reply.",
-      "full": "Before every reply, solve the problem yourself and compare it with the student's work."
+      "focused": "Ask specific questions about a single step or number.",
+      "open": "Ask the student to explain their reasoning in their own words.",
+      "self_check": "Ask the student to check their answer against the problem, for example by plugging it back in."
     },
-    "mistake_focus": {
-      "general": "",
-      "first_error": "Find the first wrong step and focus on it.",
-      "explain_why": "Find the first wrong step. Once it's fixed, ask the student why their original approach was wrong."
+    "error_approach": {
+      "none": "",
+      "point": "Point the student to the step where the mistake is.",
+      "conflict": "Show the student a consequence of their answer that contradicts the problem, and let them find the mistake.",
+      "self_find": "Tell the student their answer isn't right yet, and ask them to find the mistake themselves."
     },
-    "when_stuck": {
-      "unspecified": "",
-      "after_two_tries": "If two hints fail, name the wrong step, but let the student redo it.",
-      "after_one_try": "If a hint fails, explain what is wrong with the step, but let the student redo it."
+    "examples": {
+      "none": "",
+      "same_problem": "Work only with the problem's own numbers and situation.",
+      "simpler_numbers": "When the student is confused, use a simpler version of the problem with smaller numbers.",
+      "everyday_analogy": "When the student is confused, use a familiar everyday situation that works the same way."
+    },
+    "hint_timing": {
+      "none": "",
+      "patient": "Let the student try at least three times before you name the wrong step.",
+      "moderate": "If two hints don't help, name the wrong step, but let the student redo it.",
+      "quick": "If a hint doesn't help, name the wrong step right away, but let the student redo it."
     },
     "praise": {
-      "unspecified": "",
+      "none": "",
       "correct_only": "Praise only steps that are actually correct.",
-      "none": "Don't praise. Stay neutral."
-    },
-    "message_length": {
-      "short": "Keep each message short.",
-      "medium": "Keep each message to 3-4 sentences.",
-      "long": "Messages can be up to a short paragraph when needed."
+      "effort": "Praise the student's effort and persistence, not only correct answers.",
+      "neutral": "Don't praise. Stay neutral."
     }
   }
 }

@@ -4,7 +4,9 @@ import json
 
 import pytest
 
-from src import config, heldout, llm, loop, report
+from src import config, demo, heldout, llm, loop, report
+
+REAL_CHAT = llm.chat  # the env fixture replaces llm.chat with a fake
 
 SCENARIOS = [
     {"id": str(i), "qid": str(i), "problem": f"Problem number {i}?", "answer": 10.0 + i,
@@ -21,9 +23,9 @@ class FakeLLM:
         self.improver_calls = 0
         self.improver_prompts = []
         # 2 changes from the defaults; a list of dicts is replied one per call
-        self.settings = {"answer_check": "none", "mistake_focus": "general",
-                         "when_stuck": "unspecified", "praise": "none",
-                         "message_length": "medium"}
+        from src import constrained
+        self.settings = dict(constrained.load_settings()["default"], praise="neutral",
+                             examples="simpler_numbers")
 
     def __call__(self, model, messages, temperature, usage=None, seed=None, json_mode=False):
         self.calls += 1
@@ -38,7 +40,7 @@ class FakeLLM:
             answer = next(a for p, a in ANSWERS.items() if p in first)
             return f"Oh, I see it now!\nFinal answer: {answer:g}"
         if "## Correct answer" in first:  # tutor: tells the judge whether it runs an improved prompt
-            improved = "IMPROVED" in first or "3-4 sentences" in first
+            improved = "IMPROVED" in first or "Stay neutral" in first
             return f"[{'IMPROVED' if improved else 'base'}] What did you do first?"
         if first.startswith("You are an expert in math education"):  # judge
             s = 4 if "IMPROVED" in first else 3
@@ -118,9 +120,9 @@ def test_constrained_loop_and_final_comparison(env, monkeypatch):
     constrained_dir = run_dir.parent / "constrained"
     history = loop.run(constrained_dir, n_steps=1, mode="constrained")
 
-    assert [h["accepted"] for h in history] == [True, True]  # default 3 -> medium length 4
+    assert [h["accepted"] for h in history] == [True, True]  # default 3 -> neutral praise 4
     assert json.loads((constrained_dir / "prompts" / "v1.json").read_text()) == fake.settings
-    assert "3-4 sentences" in (constrained_dir / "prompts" / "v1.txt").read_text()
+    assert "Stay neutral" in (constrained_dir / "prompts" / "v1.txt").read_text()
 
     monkeypatch.setattr(config, "RUNS_DIR", run_dir.parent)
     monkeypatch.setattr("sys.argv", ["heldout", "--runs", run_dir.name, constrained_dir.name])
@@ -145,17 +147,23 @@ def test_no_tutor_baseline(env):
     assert tutor_messages == [config.NO_TUTOR_MESSAGE] * 2 and rec["success"]
 
 
-def test_too_many_setting_changes_get_one_retry(env):
+def test_invalid_settings_get_one_retry(env):
     run_dir, fake = env
-    all_changed = {"answer_check": "full", "mistake_focus": "first_error",
-                   "when_stuck": "after_two_tries", "praise": "correct_only",
-                   "message_length": "medium"}
-    fake.settings = [all_changed, dict(fake.settings)]
+    fake.settings = [dict(fake.settings, praise="extreme"), dict(fake.settings)]
     loop.run(run_dir, n_steps=1, mode="constrained")
-    retry = (run_dir / "improver_iter1_retry.txt")
-    assert retry.exists()
+    assert (run_dir / "improver_iter1_retry.txt").exists()
     v1 = json.loads((run_dir / "prompts" / "v1.json").read_text())
-    assert v1["praise"] == "none" and v1["answer_check"] == "none"
+    assert v1["praise"] == "neutral" and v1["question_style"] == "none"
+
+
+def test_any_number_of_setting_changes_allowed(env):
+    run_dir, fake = env
+    from src import constrained
+    options = constrained.load_settings()["options"]
+    fake.settings = {name: list(values)[-1] for name, values in options.items()}  # all 5 changed
+    loop.run(run_dir, n_steps=1, mode="constrained")
+    assert not (run_dir / "improver_iter1_retry.txt").exists()
+    assert json.loads((run_dir / "prompts" / "v1.json").read_text()) == fake.settings
 
 
 def test_constrained_defaults_match_original_prompt():
@@ -168,16 +176,44 @@ def test_unchanged_settings_rejected_after_retry(env):
     run_dir, fake = env
     from src import constrained
     fake.settings = constrained.load_settings()["default"]
-    with pytest.raises(ValueError, match="changes 0 settings"):
+    with pytest.raises(ValueError, match="changes no settings"):
         loop.run(run_dir, n_steps=1, mode="constrained")
 
 
 def test_constrained_sees_past_proposals_and_cannot_repeat_them(env):
     run_dir, fake = env
     s1 = dict(fake.settings)                       # accepted: medium length scores 4
-    s2 = dict(s1, answer_check="own_math")         # not kept: also 4, not > 4 + threshold
+    s2 = dict(s1, hint_timing="moderate")          # not kept: also 4, not > 4 + threshold
     fake.settings = [s1, s2, s2, s2]               # step 3 and its retry repeat s2
     with pytest.raises(ValueError, match="already proposed"):
         loop.run(run_dir, n_steps=3, mode="constrained")
     assert f"- v1: {json.dumps(s1)} (kept; optimization score overall 4.00" in fake.improver_prompts[1]
     assert f"- v2: {json.dumps(s2)} (not kept; optimization score overall 4.00" in fake.improver_prompts[2]
+
+
+def test_replay_makes_no_calls_and_builds_viewer(env, tmp_path):
+    run_dir, fake = env
+    loop.run(run_dir, n_steps=2)
+    constrained_dir = run_dir.parent / "constrained"
+    loop.run(constrained_dir, n_steps=1, mode="constrained")
+    calls = fake.calls
+    runs = [demo.run_data(d, mode, mode, demo.replay(d, mode))
+            for d, mode in [(run_dir, "prompt_only"), (constrained_dir, "constrained")]]
+    assert fake.calls == calls  # everything came from the saved files
+    assert [s["accepted"] for s in runs[0]["steps"]] == [True, True, False]
+    assert runs[1]["steps"][1]["change"]["kind"] == "settings"
+    out = tmp_path / "viewer.html"
+    demo.write_viewer(runs, out)
+    html = out.read_text()
+    assert "__DATA__" not in html and "IMPROVED prompt 1" in html
+
+
+def test_replay_with_a_missing_file_is_blocked(env, monkeypatch):
+    run_dir, fake = env
+    loop.run(run_dir, n_steps=1)
+    (run_dir / "iter1_val.jsonl").unlink()
+    monkeypatch.setattr(llm, "chat", REAL_CHAT)
+    monkeypatch.setattr(llm, "_blocked", True)
+    with pytest.raises(llm.CallsBlocked):
+        demo.replay(run_dir, "prompt_only")
+

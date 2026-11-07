@@ -1,0 +1,7 @@
+{
+  "question_style": "open",
+  "error_approach": "conflict",
+  "examples": "same_problem",
+  "hint_timing": "quick",
+  "praise": "correct_only"
+}

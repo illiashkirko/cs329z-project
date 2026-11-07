@@ -33,7 +33,7 @@ Each was also run on the optimization set (the same problems as the transcripts 
 
 ## Your task
 1. In <analysis>, diagnose the recurring failure patterns across the transcripts, and explain which settings you think cause them.
-2. In <settings>, give a JSON object with a value for every setting. Use only the values listed above. Change between 1 and {max_changes} settings from the current settings, so that the effect of each change can be measured; keep all other settings as they are.
+2. In <settings>, give a JSON object with a value for every setting. Use only the values listed above. Change at least one setting from the current settings. You may change as many settings as you like.
 
 Reply in exactly this format:
 <analysis>

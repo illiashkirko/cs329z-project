@@ -1,0 +1,18 @@
+<analysis>
+Recurring failures in the transcripts:
+1. The tutor affirms wrong student reasoning, either by praising incorrect steps or by agreeing with a student who is confidently wrong. Examples are Transcripts 2, 5, 7, 11 and 25. The tutor then drifts, contradicts itself, or invents errors in correct work (Transcripts 3, 4, 5). Much of this comes from the tutor not knowing where the error really is, or not anchoring on the reference solution. Vague "take a closer look" questions with no named step let it wander.
+2. The tutor misdiagnoses the misconception. It makes up mistakes such as "rounding", "language" or "3 brothers". It also gives hints that are mathematically wrong.
+3. When the student pushes back, the tutor caves in or loops. Students who are wrong but confident (Transcripts 7, 11, 16) are never shown a concrete contradiction.
+4. Several tutors invent a new problem after the student succeeds. This is harmless but wasteful.
+
+Earlier proposals: v1 (self_check, conflict, same_problem, moderate, correct_only) scored 2.09, above baseline, but was not kept (the log doesn't say why, and its score is higher than the current 1.93). v2 (focused, point, ...) scored 1.61, so "point" with "focused" questions hurt. Naming the step directly seems to push the tutor into wrong claims about where the error is.
+
+The conflict approach looked better than point. A conflict needs a concrete contradiction from the problem, which pushes the tutor to check the answer against the problem's own facts (for example, Kathleen's $71 against the $125 condition). That is more grounded than guessing at the step.
+
+For this proposal I'll keep what seemed to work in v1 (conflict, same_problem, correct_only) and change the question style and hint timing. Open questions ("explain your reasoning") help the tutor see the student's actual thinking, which supports the misconception and adaptation scores. Hint timing "quick" names the wrong step sooner, so it avoids the long loops in Transcripts 2, 5 and 6, where the tutor kept repeating failed hints for 10 turns. The tutor still lets the student redo the step. I'll use correct_only praise to reduce praising incorrect work. same_problem keeps the tutor from making errors with invented analogies and extra problems.
+
+Proposal: open, conflict, same_problem, quick, correct_only.
+</analysis>
+<settings>
+{"question_style": "open", "error_approach": "conflict", "examples": "same_problem", "hint_timing": "quick", "praise": "correct_only"}
+</settings>

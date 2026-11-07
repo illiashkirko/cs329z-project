@@ -31,14 +31,13 @@ IMPROVER_TEMPERATURE = 0.7
 # Conversations
 MAX_TURNS = 10  # 1 turn = 1 tutor message + 1 student reply
 NO_TUTOR_MESSAGE = "Please check your solution and try again."  # the no-tutor baseline
-MAX_WORKERS = 8  # conversations run in parallel
+MAX_WORKERS = 30  # conversations run in parallel
 
 # Improvement loop
 STEP_BUDGET = 3  # optimization steps per run, the same for every mode
 # A candidate is kept only if its val score beats the current tutor's by more than this:
 # the largest gap between 3 val runs of the original prompt.
 ACCEPT_THRESHOLD = 0.07
-MAX_SETTING_CHANGES = 2  # constrained mode: settings a candidate may change (at least 1)
 
 # Data
 MATHDIAL_DATASET = "eth-nlped/mathdial"

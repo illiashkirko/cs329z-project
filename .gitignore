@@ -4,3 +4,4 @@ __pycache__/
 runs/
 examples/*/report/
 .DS_Store
+examples/viewer.html

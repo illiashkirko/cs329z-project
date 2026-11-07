@@ -1,0 +1,15 @@
+<analysis>
+The main failure pattern is that the tutor does not work out where the student actually went wrong, so it invents mistakes that aren't there. Examples are the rounding and fraction detours in transcript 5, the "50% more than 150%" claim in 4, and the made-up $920 in 9. It then either affirms wrong answers (6, 10) or reverses itself. These errors drag math_correctness down, and they confuse the student. A second pattern is vague hints that repeat the same point. Third, the tutor often reveals the answer or the specific step in the question itself (transcripts 24, 25 and 28), which hurts scaffolding.
+
+Settings reasoning:
+- error_approach: "point" directs the tutor to the specific step and keeps it from drifting into invented problems. "conflict" in v1 may have encouraged fabricated contradictions, although v1 did improve slightly. A concrete conflict, such as plugging the answer back in, is hard to produce reliably when the tutor does not know the student's error, so I'll use "point".
+- question_style: "focused" keeps questions on a single step or number, which reduces rambling and the compound confusing questions seen in the transcripts.
+- examples: "same_problem" prevents invented analogies and new numbers, which have caused math errors. This is also safer than the other example options.
+- hint_timing: "moderate" names the wrong step after two failed hints, so the conversation stops looping when the student digs in (transcripts 1, 5, 8). The student still gets to redo the step.
+- praise: "correct_only" avoids affirming wrong work.
+
+This differs from v1 mainly by using point and focused in place of conflict and self_check. Self_check may have prompted students to affirm their own wrong answers.
+</analysis>
+<settings>
+{"question_style": "focused", "error_approach": "point", "examples": "same_problem", "hint_timing": "moderate", "praise": "correct_only"}
+</settings>
