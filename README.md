@@ -6,13 +6,15 @@ misconceptions, and an LLM judge (GPT-5-mini) grades each conversation on four r
 dimensions. We compare how much the agent may change, under the same budget of optimization
 steps and the same budget of money:
 
-- **prompt-only** (Free): Claude rewrites the tutor's whole system prompt.
+- **constrained prompt rewrite**: the agent chooses one value for each of five predefined settings, and each value adds a
+  fixed sentence to the prompt template.
+- **free prompt rewrite**: the agent rewrites the tutor's whole system prompt.
+- **combined** (EM): free prompt rewrites alternate with constrained settings steps.
+  In a settings step, Claude turns the rewrite just before it into a few settings of its own
+  design, then picks one value per setting.
 - **code**: Claude rewrites the tutor's Python file: its prompt and its per-turn workflow, with
   up to 3 tutor-model calls per turn and a `state` dict as memory across turns.
-- **combined** (EM): free prompt rewrites (E-steps) alternate with settings steps (M-steps).
-  In a settings step, Claude turns the rewrite just before it into a few settings of its own
-  design (the current prompt with slots, where every setting's "keep" value gives back the
-  current prompt), then picks one value per setting.
+
 
 All three start from the same tutor (the original prompt, one model call per turn) and run 8
 optimization steps. The best tutor within each step budget and money budget is then tested on
@@ -35,13 +37,13 @@ python -m src.figures   # rebuild the paper's tables and figures from the saved 
 ```
 
 `python -m src.demo` reruns the real improvement loop on the saved runs (`runs/r5_prompt_only`,
-`runs/r5_combined`, `runs/r5_code`). Every API call is blocked, so every conversation, judge
-score and Claude reply comes from the saved files, and every keep decision is made again: the
-replay reproduces the paper's runs exactly. For each step it prints the current tutor's score,
-the first line of Claude's diagnosis, the change Claude made, the candidate's validation score
-and whether it was kept. It then writes `runs/viewer.html` and opens it (`--no-open` skips
-that): per run, the validation score after each step, Claude's full analysis and proposal at
-each step, and 30 validation problems with any two tutor versions side by side.
+`runs/r5_combined`, `runs/r5_code`). Every conversation, judge score and Claude reply comes from 
+the saved files, and every keep decision is made again: the replay reproduces the paper's runs exactly. 
+For each step it prints the current tutor's score, the first line of Claude's diagnosis, 
+the change Claude made, the candidate's validation score and whether it was kept. 
+It then writes `runs/viewer.html` and opens it: per run, the validation score after each step, 
+Claude's full analysis and proposal at each step, and 30 validation problems with any two tutor 
+versions side by side. 
 `python -m src.figures` rewrites `report/figures/` with the same files that are committed.
 
 ### 2. A quick experiment with an API key (about $0.20, a few minutes)
@@ -75,7 +77,7 @@ calling the API again; use a new `--out` or `--run-id` to run it afresh.
 
 ## Reproducing the paper
 
-### Tables and figures from the saved results (no API key)
+### Tables and figures from the saved results
 
 The paper's runs and held-out results are included: `runs/r5_prompt_only`, `runs/r5_combined`,
 `runs/r5_code`, the optimizer ablations `runs/r5_code_no_*`, and `runs/final_r5`. These commands
@@ -131,77 +133,19 @@ The tutor ablations (`src/tutor_ablations.py`) and figures (`src/figures.py`) re
 runs and `runs/final_r5`; point their constants at other runs to use them there. Rerunning a
 command resumes: finished evaluations and Claude replies are reused.
 
-**Seeds and determinism.** The splits are fixed by `SPLIT_SEED = 0` and saved in
-`data/splits/`. Every tutor and student call passes a seed: 0 for the baseline, the
-optimization problems and the held-out problems; at step *i*, the candidate and the rerun of
-the current tutor on the validation problems both use seed *i*. The judge runs at temperature
-0. Hosted models are not bitwise deterministic even with seeds, so a rerun from scratch gives
-somewhat different numbers; the saved runs reproduce every reported number exactly.
-
-**How the saved runs were made.** Code's steps 1–8 and prompt-only's steps 1–6 were first run
-with a keep threshold of 0.08 and copied into these runs with `--copy-steps-from` (recorded in
-their `setup.json`): under threshold 0 every one of those keep decisions is the same, and a
-step depends only on the steps before it. All copied files are included, and `--replay`
-remakes every decision from them.
-
 ### Human check of the judge (local, no API calls)
 
 ```bash
-python -m src.human_eval serve    # rate the 40 sampled conversations at http://localhost:8000
 python -m src.human_eval report   # human vs judge agreement -> runs/human_eval/report.md
 ```
 
 The 40 conversations (10 held-out problems × the original prompt and each mode's 5-step pick)
 were sampled with `python -m src.human_eval sample`; they are shuffled, and the tutor's name is
-hidden from the rater. Each rating is saved as soon as it is submitted. For reference, the page
-shows the judge's scores next to the rater's buttons (`serve --blind` hides them).
+hidden from the rater. Each rating is saved as soon as it is submitted.
 
-A cheaper automated check: two deliberately bad tutors in `prompts/sanity/` (one agrees with
+An automated check: two deliberately bad tutors in `prompts/sanity/` (one agrees with
 every answer, one just gives the answer away) should get low scores, e.g.
 `python -m src.evaluate --prompt prompts/sanity/bad_give_answer.txt --split val --limit 5 --show --out runs/sanity/bad_give_answer.jsonl`.
-
-## How it works
-
-- **Data** (`src/data.py`). MathDial (test split) problems with a student's incorrect solution
-  and the teacher's description of the misconception; rows missing a field or a numeric answer
-  are dropped, one scenario per problem. Splits: 30 optimization problems (`opt`, shown to
-  Claude), 60 validation problems (`val60`, used to keep or reject candidates, never shown to
-  Claude) and 50 held-out problems (`heldout`, only for the final comparison).
-- **Conversation** (`src/conversation.py`). The simulated student opens with its incorrect
-  solution; the tutor and student alternate until the student's `Final answer:` is correct or
-  after 10 tutor turns. The tutor's system prompt always ends with a fixed block holding the
-  problem, the correct answer and the reference solution, which Claude can't change.
-- **Judge** (`src/evaluate.py`, `prompts/judge.txt`). Scores each conversation 1–5 on math
-  correctness, scaffolding, misconception handling and adaptation; the overall score is their
-  mean. Student success (solved or not) is computed from the student's final answer.
-- **Loop** (`src/loop.py`). Each step runs the current tutor on the optimization problems,
-  shows Claude every transcript with its scores and the judge's comments, and asks for one
-  candidate. The candidate is run on the optimization and validation problems; the current
-  tutor is rerun on the validation problems with the same seed, and the candidate is kept if
-  its validation score is higher (`ACCEPT_THRESHOLD = 0`).
-- **Budgets** (`src/budgets.py`). Both budgets are cutoffs on the 8-step runs. The step budget
-  is the best tutor within the first N steps; the money budget is the best tutor found before
-  the run's spending (every call of every step: tutor, student, judge and Claude; the shared
-  baseline excluded) reaches $X.
-- **Code tutors are checked before they run** (`src/code_level.py`). A candidate file must
-  define `PROMPT` and `reply`, import only `re`, `json` or `math`, avoid file, network and
-  `exec`/`eval` access, and run on sample turns with a fake model within a time limit. A file
-  that fails gets one retry with the problems shown to Claude; if the retry fails too, the step
-  is wasted. These checks catch mistakes; they are not a security sandbox.
-- **Combined mode** (`src/combined.py`). A design is checked (3–6 settings, valid names, and
-  every setting at "keep" must reproduce the current prompt); an invalid design or settings
-  reply makes the step a wasted step. The settings steps reuse constrained mode
-  (`src/constrained.py`: one fixed template with five slots), which can also run on its own
-  (`--mode constrained`).
-- **Baselines.** No tutor (a fixed "please check your solution and try again" message) and the
-  original prompt (`prompts/prompt_only/tutor_v0.txt`), both on the same held-out problems.
-- **Optimizer ablations** (`--ablation` in `src/loop.py`). The code-mode optimizer with one part
-  removed, 5 steps each: no memory (Claude doesn't see its earlier proposals and their scores),
-  no judge comments (it sees scores and transcripts only), no validation gate (every candidate
-  that passes the code checks is kept). Each run's best tutor within 5 steps is compared on
-  held-out with the full optimizer's.
-- **Tutor ablations** (`src/tutor_ablations.py`). Held-out runs of code v4 and combined v2 with
-  one component of the found tutor removed at a time (what the found tutors rely on).
 
 ## Code layout
 
@@ -220,8 +164,6 @@ every answer, one just gives the answer away) should get low scores, e.g.
 | Prompts | `prompts/`: student, judge, and each mode's starting tutor and agent prompt |
 | Results | `runs/r5_*` (the paper's runs), `runs/final_r5` (held-out results and summaries), `runs/human_eval`, `report/figures` |
 | Tests | `tests/` (a fake LLM, no API calls) |
-
-There is no model training: the tutor model is fixed and only its prompt or code changes.
 
 ## Settings
 
@@ -245,4 +187,3 @@ All settings are in `src/config.py`:
 
 To rebuild the splits from MathDial: `python -m src.data --force`, then
 `python -m src.data --add-val90` and `--add-val60` (the result matches `data/splits/`).
-Spending so far: `python -m src.llm`.
