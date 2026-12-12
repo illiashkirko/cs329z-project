@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge Check</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1b1b1a; --muted: #62615d; --line: #e2e1dc;
+    --tutor: #eef4fc; --student: #f3f2ee; --accent: #2a6fc9; --done: #2e8b57; --judge: #b0600a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1e; --ink: #ecebe7; --muted: #a3a29d; --line: #353431;
+            --tutor: #1d2a3b; --student: #2a2926; --accent: #6aa6f0; --done: #5fc48a;
+            --judge: #f0b35a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { display: grid; grid-template-columns: 180px 1fr; min-height: 100vh; }
+  nav { border-right: 1px solid var(--line); padding: 12px; position: sticky; top: 0;
+        height: 100vh; overflow-y: auto; }
+  nav h1 { font-size: 15px; margin: 0 0 4px; }
+  #progress { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  nav button { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 5px 8px;
+               border: 1px solid transparent; border-radius: 6px; background: none;
+               color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
+  nav button.current { border-color: var(--accent); }
+  nav button.rated::after { content: " ✓"; color: var(--done); }
+  main { padding: 16px 24px 40px; max-width: 860px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+          padding: 14px 16px; margin-bottom: 14px; }
+  .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .msg { border-radius: 10px; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; }
+  .msg.tutor { background: var(--tutor); margin-right: 40px; }
+  .msg.student { background: var(--student); margin-left: 40px; }
+  .who { font-weight: 600; font-size: 13px; color: var(--muted); }
+  details pre { white-space: pre-wrap; font: inherit; font-size: 14px; margin: 8px 0 0; }
+  .dim { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+         padding: 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .dim:last-of-type { border-bottom: none; }
+  .scale button { width: 36px; height: 32px; margin-left: 4px; border: 1px solid var(--line);
+                  border-radius: 6px; background: var(--panel); color: var(--ink);
+                  cursor: pointer; font: inherit; }
+  .scale button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  /* the judge's score, for reference: ringed and named next to the rater's buttons */
+  .scale button.judge { box-shadow: 0 0 0 2px var(--judge); }
+  .jl { display: inline-block; min-width: 64px; margin-left: 10px; color: var(--judge);
+        font-size: 13px; }
+  .jnote { color: var(--judge); font-size: 13px; padding-top: 6px; }
+  textarea { width: 100%; min-height: 56px; margin-top: 8px; padding: 8px; border-radius: 6px;
+             border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; }
+  .actions { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .actions button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent);
+                    background: var(--accent); color: #fff; cursor: pointer; font: inherit; }
+  .actions button.plain { background: none; color: var(--accent); }
+  #status { color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    nav #list { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav button { width: auto; }
+    main { padding: 12px 16px 32px; }
+    .msg.tutor { margin-right: 0; } .msg.student { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <h1>Judge check</h1>
+    <div id="progress"></div>
+    <div id="list"></div>
+  </nav>
+  <main>
+    <details class="card"><summary><b>Rubric</b> (the judge's own instructions)</summary><pre id="rubric"></pre></details>
+    <div class="card" id="scenario"></div>
+    <div class="card"><div class="label">Transcript</div><div id="transcript"></div></div>
+    <div class="card">
+      <div class="label">Your scores for the tutor</div>
+      <div id="dims"></div>
+      <textarea id="comment" placeholder="Optional comment"></textarea>
+      <div class="actions">
+        <button id="save">Save and next</button>
+        <button class="plain" id="prev">Previous</button>
+        <span id="status"></span>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+let data, ratings = {}, at = 0, picked = {};
+// The judge's scores, shown next to the rater's buttons for reference (none with --blind).
+let judge = {enabled: false, scores: {}};
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const mean = s => (data.dims.reduce((a, d) => a + s[d], 0) / data.dims.length).toFixed(2);
+
+async function start() {
+  data = await (await fetch("/items.json")).json();
+  ratings = await (await fetch("/ratings.json")).json();
+  judge = await (await fetch("/judge.json")).json();
+  $("rubric").textContent = data.rubric;
+  const first = data.items.findIndex(it => !ratings[it.id]);
+  show(first < 0 ? 0 : first);
+}
+
+function nav() {
+  $("progress").textContent = `${Object.keys(ratings).length} of ${data.items.length} rated`;
+  $("list").innerHTML = data.items.map((it, k) =>
+    `<button class="${k === at ? "current" : ""} ${ratings[it.id] ? "rated" : ""}" data-k="${k}">${k + 1}</button>`).join("");
+  $("list").querySelectorAll("button").forEach(b => b.onclick = () => show(+b.dataset.k));
+}
+
+function show(k) {
+  at = k;
+  const it = data.items[k], saved = ratings[it.id], shown = judge.scores[it.id];
+  picked = saved ? {...saved.scores} : {};
+  $("scenario").innerHTML =
+    `<div class="label">Conversation ${k + 1}</div><p><b>Problem:</b> ${esc(it.problem)}</p>` +
+    `<p><b>Correct answer:</b> ${esc(it.answer)}</p>` +
+    `<p><b>The student's misconception:</b> ${esc(it.misconception)}</p>` +
+    `<p><b>Outcome:</b> ${esc(it.outcome)}</p>`;
+  $("transcript").innerHTML = it.messages.map(m =>
+    `<div class="msg ${m.role}"><div class="who">${m.role === "tutor" ? "Tutor" : "Student"}</div>${esc(m.content)}</div>`).join("");
+  $("dims").innerHTML = data.dims.map(d =>
+    `<div class="dim"><span>${d.replace("_", " ")}</span><span class="scale">` +
+    [1, 2, 3, 4, 5].map(v => `<button data-d="${d}" data-v="${v}" class="${picked[d] === v ? "on" : ""}` +
+      `${shown && shown[d] === v ? " judge" : ""}">${v}</button>`).join("") +
+    (shown ? `<span class="jl">judge ${shown[d]}</span>` : "") +
+    `</span></div>`).join("") +
+    (shown ? `<div class="jnote">Judge's overall: ${mean(shown)} (for reference)</div>` : "");
+  $("dims").querySelectorAll(".scale button").forEach(b => b.onclick = () => {
+    picked[b.dataset.d] = +b.dataset.v;
+    b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  });
+  $("comment").value = saved ? saved.comment : "";
+  $("status").textContent = saved ? "Saved earlier" : "";
+  nav();
+  window.scrollTo(0, 0);
+}
+
+function next() {
+  const later = data.items.findIndex((x, k) => k > at && !ratings[x.id]);
+  const any = data.items.findIndex(x => !ratings[x.id]);
+  if (later >= 0) show(later); else if (any >= 0) show(any);
+  else { nav(); $("status").textContent = "All rated. Run: python -m src.human_eval report"; }
+}
+
+$("save").onclick = async () => {
+  const it = data.items[at];
+  if (data.dims.some(d => !picked[d])) { $("status").textContent = "Score every dimension first"; return; }
+  const res = await fetch("/rate", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({id: it.id, scores: picked, comment: $("comment").value})});
+  if (!res.ok) { $("status").textContent = "Not saved: " + (await res.json()).error; return; }
+  ratings[it.id] = {scores: {...picked}, comment: $("comment").value};
+  next();
+};
+$("prev").onclick = () => at > 0 && show(at - 1);
+start();
+</script>
+</body>
+</html>

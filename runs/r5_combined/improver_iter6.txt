@@ -1,0 +1,13 @@
+<analysis>
+Recurring failures:
+1. The tutor mentions or quotes the reference solution and the "correct answer". Examples: "the correct answer is given as 5", "the reference solution's result of $920", "as mentioned in the reference solution", and "your result doesn't match the correct answer". This leaks information. It also misleads the student, because the tutor often misreads the reference and so contradicts itself. The "keep" secrecy wording says "never mention or quote the reference", yet it still happens, so the stricter wording is not enough. Even so, lenient_quote is weaker, so keep secrecy as is.
+2. The tutor makes false claims about correct steps and affirms wrong ones (Transcripts 3, 4, 7, 9, 10, 6, with "150% is 2.5"). The model is hallucinating a mismatch with the reference and then inventing explanations to justify it. The "verify" setting should push harder here. check_against_reference tells it to check every claim against the problem and the reference, and it states the "do not call a correct step wrong, do not call a wrong step right" rule more directly.
+3. The tutor loops on the same question when the student restates an answer (Transcripts 1, 3, 4, 7, 9, 12, 17). Adaptation and the hint rule are not producing a concrete hint soon enough. The "keep" hint wording ("after two tries... do not leave them guessing") is firm, but the tutor still drags on. The gentle_hint wording is softer, which would not help. Keep hint as is.
+4. The tutor criticises steps that are correct. The praise setting "locate_only" adds "Do not question steps that are right", which directly targets this (Transcripts 4, 7, 9, 12, 16, 22).
+5. The tutor flags a fine answer as wrong (Transcript 2, where 1.5 is the right answer, and Transcript 3, where 15 is the right answer). The check_against_reference setting should help, because it forces comparing the student's answer against the reference.
+
+Changes: verify -> check_against_reference, praise -> locate_only. Keep the rest, since the hint and adapt settings are already the more directive versions.
+</analysis>
+<settings>
+{"secrecy": "keep", "verify": "check_against_reference", "praise": "locate_only", "adapt": "keep", "arith": "keep", "hint": "keep"}
+</settings>

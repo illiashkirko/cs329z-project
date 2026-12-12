@@ -1,0 +1,137 @@
+[
+  {
+    "iter": 0,
+    "version": "v0",
+    "val": 2.504166666666667,
+    "accepted": true,
+    "cost": 0.3042091899999999
+  },
+  {
+    "iter": 1,
+    "version": "v1",
+    "parent": "v0",
+    "opt": 2.05,
+    "val": 2.3666666666666667,
+    "val_current": 2.425,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 58751,
+      "completion_tokens": 4829,
+      "cost": 0.165792
+    },
+    "cost": 1.1824507400000002,
+    "current_opt": "iter1_opt.jsonl"
+  },
+  {
+    "iter": 2,
+    "version": "v2",
+    "parent": "v0",
+    "opt": 2.425,
+    "val": 2.783333333333333,
+    "val_current": 2.35,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 60918,
+      "completion_tokens": 5082,
+      "cost": 0.172656
+    },
+    "cost": 1.1046509800000002,
+    "current_opt": "iter1_opt.jsonl"
+  },
+  {
+    "iter": 3,
+    "version": "v3",
+    "parent": "v2",
+    "opt": 2.558333333333333,
+    "val": 2.6708333333333334,
+    "val_current": 2.558333333333333,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 120846,
+      "completion_tokens": 8888,
+      "cost": 0.330572
+    },
+    "cost": 1.03483116,
+    "current_opt": "iter2_cand_opt.jsonl"
+  },
+  {
+    "iter": 4,
+    "version": "v4",
+    "parent": "v3",
+    "opt": 2.591666666666667,
+    "val": 2.7,
+    "val_current": 2.591666666666667,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 70163,
+      "completion_tokens": 7054,
+      "cost": 0.210866
+    },
+    "cost": 0.9173799500000002,
+    "current_opt": "iter3_cand_opt.jsonl"
+  },
+  {
+    "iter": 5,
+    "version": "v5",
+    "parent": "v4",
+    "opt": 2.55,
+    "val": 2.6333333333333333,
+    "val_current": 2.8208333333333333,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 82343,
+      "completion_tokens": 7434,
+      "cost": 0.239026
+    },
+    "cost": 0.9158989800000001,
+    "current_opt": "iter4_cand_opt.jsonl"
+  },
+  {
+    "iter": 6,
+    "version": "v6",
+    "parent": "v4",
+    "opt": 2.6333333333333333,
+    "val": 2.8583333333333334,
+    "val_current": 2.6333333333333333,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 86604,
+      "completion_tokens": 7123,
+      "cost": 0.244438
+    },
+    "cost": 0.94942786,
+    "current_opt": "iter4_cand_opt.jsonl"
+  },
+  {
+    "iter": 7,
+    "version": "v7",
+    "parent": "v6",
+    "opt": 2.816666666666667,
+    "val": 2.716666666666667,
+    "val_current": 2.783333333333333,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 85070,
+      "completion_tokens": 10105,
+      "cost": 0.27119
+    },
+    "cost": 0.9954875999999998,
+    "current_opt": "iter6_cand_opt.jsonl"
+  },
+  {
+    "iter": 8,
+    "version": "v8",
+    "parent": "v6",
+    "opt": 2.7,
+    "val": 2.7333333333333334,
+    "val_current": 2.8041666666666667,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 90331,
+      "completion_tokens": 9271,
+      "cost": 0.273372
+    },
+    "cost": 0.9981177200000002,
+    "current_opt": "iter6_cand_opt.jsonl"
+  }
+]

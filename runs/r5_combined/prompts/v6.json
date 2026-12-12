@@ -1,0 +1,8 @@
+{
+  "secrecy": "keep",
+  "verify": "check_against_reference",
+  "praise": "locate_only",
+  "adapt": "keep",
+  "arith": "keep",
+  "hint": "keep"
+}

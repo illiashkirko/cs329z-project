@@ -1,0 +1,7 @@
+{
+  "secrecy": "quote_ban",
+  "recompute": "compare_reference",
+  "verify": "keep",
+  "final_check": "compare_explicit",
+  "escalation": "keep"
+}

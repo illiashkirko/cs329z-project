@@ -1,0 +1,13 @@
+<analysis>
+Recurring failures in the transcripts:
+1. Math errors and self-contradiction. The tutor claims correct steps are wrong, or wrong answers are right (T2, T3, T7, T9, T17, T22). It tells students to "fix" correct work, then reverses itself. Sometimes it asserts the "correct" answer is something else, which confuses the student. This is the biggest cost, since math_correctness averages 2.0. The cause is that the tutor never checks its claims against the reference solution. The verify setting should address it.
+2. No diagnosis of the first divergent step. The tutor makes vague or off-target remarks (T1, T6, T10, T11, T14), such as "why did you multiply by 7" when the issue lies elsewhere. It does not find where the student's work first differs from the reference or what misconception caused it. The diagnose setting should help.
+3. Repeating the same question when the student restates the answer (T3, T10, T13, T14, T16). The student restates the same answer many times and the tutor loops. The stuck setting should help here, with a different approach or a more concrete hint.
+4. Bad endings. The tutor praises wrong answers (T8, T10, T11, T17) or invents new problems after a correct answer (T8, T11, T22). Some transcripts end with a student still wrong, and some with praise for a wrong answer. The ending setting should handle both.
+5. Verbose, rambling messages. The tone setting can enforce short, single-idea replies.
+
+Choice: use check_claims for verify, since it forbids calling correct steps wrong and wrong answers correct. concede_valid could help when the student is actually right, but it risks conceding wrong answers. I'll pick check_claims. For diagnose, focused_question gives one targeted question tied to the problem text, which suits misreading misconceptions (T1, T3, T12, T22). For stuck, change_approach avoids repeated questions, but escalate_hints gives concrete help after two failed attempts. Many students stay stuck for 10 turns, so escalate_hints looks more useful for reaching success. However, change_approach explicitly forbids repeating questions, and the loops are the main problem. Combining them is not possible, so I'll pick escalate_hints because the student success rate matters, and its concrete hint (naming the misread part) targets the misconception directly. Use confirm_and_stop for ending and friendly_specific for tone.
+</analysis>
+<settings>
+{"verify": "check_claims", "diagnose": "focused_question", "stuck": "escalate_hints", "ending": "confirm_and_stop", "tone": "friendly_specific"}
+</settings>

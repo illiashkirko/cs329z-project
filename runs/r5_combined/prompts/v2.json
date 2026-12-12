@@ -1,0 +1,7 @@
+{
+  "verify": "check_claims",
+  "diagnose": "focused_question",
+  "stuck": "escalate_hints",
+  "ending": "confirm_and_stop",
+  "tone": "friendly_specific"
+}

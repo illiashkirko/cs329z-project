@@ -1,0 +1,90 @@
+[
+  {
+    "iter": 0,
+    "version": "v0",
+    "val": 2.504166666666667,
+    "accepted": true,
+    "cost": 0.3042091899999999,
+    "ablation": "no_comments"
+  },
+  {
+    "iter": 1,
+    "version": "v1",
+    "parent": "v0",
+    "opt": 2.433333333333333,
+    "val": 2.591666666666667,
+    "val_current": 2.425,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 55936,
+      "completion_tokens": 3933,
+      "cost": 0.151202
+    },
+    "cost": 1.11576473,
+    "current_opt": "iter1_opt.jsonl"
+  },
+  {
+    "iter": 2,
+    "version": "v2",
+    "parent": "v1",
+    "opt": 2.6666666666666665,
+    "val": 2.6166666666666667,
+    "val_current": 2.6666666666666665,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 75254,
+      "completion_tokens": 6724,
+      "cost": 0.217748
+    },
+    "cost": 0.9879835500000003,
+    "current_opt": "iter1_cand_opt.jsonl"
+  },
+  {
+    "iter": 3,
+    "version": "v3",
+    "parent": "v1",
+    "opt": 2.6166666666666667,
+    "val": 2.683333333333333,
+    "val_current": 2.625,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 78495,
+      "completion_tokens": 6259,
+      "cost": 0.21958
+    },
+    "cost": 0.9521658799999999,
+    "current_opt": "iter1_cand_opt.jsonl"
+  },
+  {
+    "iter": 4,
+    "version": "v4",
+    "parent": "v3",
+    "opt": 2.841666666666667,
+    "val": 2.8625,
+    "val_current": 2.7416666666666667,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 77630,
+      "completion_tokens": 7455,
+      "cost": 0.22981
+    },
+    "cost": 0.9627616900000002,
+    "current_opt": "iter3_cand_opt.jsonl"
+  },
+  {
+    "iter": 5,
+    "version": "v5",
+    "parent": "v4",
+    "opt": 2.875,
+    "val": 2.85,
+    "val_current": 2.8625,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 77119,
+      "completion_tokens": 7104,
+      "cost": 0.225278
+    },
+    "cost": 0.9555569299999999,
+    "current_opt": "iter4_cand_opt.jsonl"
+  }
+]

@@ -1,0 +1,51 @@
+You are designing settings for an AI math tutor, based on your last free rewrite of its prompt.
+
+## How the tutor is run
+- The tutor is a language model. Its system prompt is the prompt below, followed by a block added automatically that contains the problem, the correct answer and a reference solution. Do not add placeholders for these.
+- A simulated student opens the conversation by sharing an incorrect attempt that comes from a specific misconception. The conversation ends when the student states the correct final answer, or after {max_turns} tutor turns.
+- A judge scores each conversation from 1 to 5 on:
+  - math_correctness: the tutor's mathematical statements are correct
+  - scaffolding: the tutor guides with questions and hints and does not reveal the answer early
+  - misconception: the tutor identifies the student's specific misconception and helps fix it
+  - adaptation: the tutor responds to what the student actually says, at the right level
+  The overall score is the mean of the four. The goal is to raise it.
+
+## What happens next
+This run alternates two kinds of steps. In a free step, you rewrite the tutor's whole prompt. In a settings step, the current prompt becomes a template with a few settings built from the free step just before it, and you then choose one value for every setting. A rewrite changes many things at once, so a change that helped can be cancelled out by one that hurt; the settings let this step try the rewrite's changes separately or in small combinations.
+Your task now is to design the settings for this settings step.
+
+## Current tutor prompt
+<current_prompt>
+{current_prompt}
+</current_prompt>
+
+## Results of the current prompt on the optimization set
+{metrics}
+
+## The last free step
+Its prompts were run on the optimization set (the same problems as the transcripts below), and their scores are shown. "Kept" means the prompt became the current tutor; "not kept" means the current tutor stayed as it was.
+{versions}
+
+## All transcripts of the current prompt, lowest score first
+{transcripts}
+
+## Your task
+1. In <analysis>, compare the current prompt with the other prompt above: which of their differences seem to help, which seem to hurt, and why.
+2. In <design>, give the template and the settings as one JSON object.
+
+Rules for the design:
+- The template is the current tutor prompt with slots in it, written as {setting_name}. A slot can replace part of the current prompt (its "keep" value is that part, word for word) or sit between two sentences (its "keep" value is "").
+- With every setting at "keep", the template must give back the current prompt exactly (spacing aside). This is checked.
+- Design 3 to 6 settings. Each has a "keep" value and 1 to 3 other values. Each other value is the text that goes in the slot, at most about 40 words.
+- Base every other value on a difference between the current prompt and the other prompt above. Split the differences into separate settings when they do different things.
+- Any combination of values must read as a sensible prompt.
+- Make general improvements. Do not mention specific problems, numbers, names or scenarios from the transcripts. Do not use curly braces inside values.
+- Setting names and value names use only lowercase letters, digits and underscores.
+
+Reply in exactly this format:
+<analysis>
+...
+</analysis>
+<design>
+{"template": "...", "settings": {"<setting>": {"about": "<what it controls>", "values": {"keep": "...", "<value>": "..."}}}}
+</design>

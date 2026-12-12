@@ -23,8 +23,8 @@ def to_prompt(tutor: str) -> str:
 
 def propose(current: str, opt_records: list, run_dir: Path, i: int, past: list):
     """Ask Claude for a rewritten prompt. `past` lists the earlier candidates in this run
-    (shown with their optimization-split scores). Saves Claude's reply to improver_iter{i}.txt and the new prompt
-    to prompts/v{i}.txt. Returns (new_prompt, usage)."""
+    (shown with their optimization-split scores). Saves Claude's reply to improver_iter{i}.txt
+    and the new prompt to prompts/v{i}.txt. Returns (new_prompt, usage)."""
     past_text = "\n\n".join(
         f"{p['version']} ({'kept' if p['accepted'] else 'not kept'}; optimization score "
         f"{improver.score_text(p['opt'])}):\n<past_prompt>\n"

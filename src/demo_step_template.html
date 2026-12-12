@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Code Step</title>
+<!-- Template for src/demo_step.py, which replaces __DATA__ with the saved run's data. -->
+<style>
+:root { --bg: #121314; --fg: #d4d4d4; --dim: #7d8086; --bright: #f4f4f4; --red: #ee7b71; --green: #8ccf78; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg);
+  font: 22px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; padding: 72px 88px;
+  transform-origin: center; transform: translate(-50%, -50%); }
+.slide { display: none; }
+.slide.on { display: block; }
+h1 { font: inherit; font-weight: 700; color: var(--bright); margin: 0 0 44px; }
+.dim { color: var(--dim); } .red { color: var(--red); } .green { color: var(--green); }
+.r { display: grid; grid-template-columns: 11ch 1fr; column-gap: 1ch; white-space: pre-wrap; }
+.sp { height: 1.55em; }
+.t { display: grid; grid-template-columns: 50ch 4ch 1fr; }
+pre { font: inherit; margin: 0; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const D = __DATA__;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const row = (k, v, cls = "") => `<div class="r"><span class="dim">${k}</span><span class="${cls}">${v}</span></div>`;
+const sp = '<div class="sp"></div>';
+const pct = x => Math.round(x * 100) + "%";
+const bar = (x, cells = 24) => "█".repeat(Math.round(x / 4 * cells))
+  + `<span class="dim">${"·".repeat(cells - Math.round(x / 4 * cells))}</span>`;
+
+function head(n, title) {
+  return `<div class="dim">code mode · step ${D.step}</div><h1><span class="dim">${n}/4</span>  ${esc(title)}</h1>`;
+}
+
+function convo(c, last) {
+  // last: the class of the conversation's final shown message (red or green)
+  const out = [];
+  const gap = n => row("", `··· ${n} message${n > 1 ? "s" : ""} ···`, "dim");
+  c.messages.forEach((m, i) => {
+    if (m.skipped_before) out.push(gap(m.skipped_before));
+    const text = (m.starts ? "" : "… ") + m.parts.map(esc).join(" ");
+    out.push(row(m.role + ">", text, i === c.messages.length - 1 ? last : ""));
+  });
+  if (c.skipped_after) out.push(gap(c.skipped_after));
+  return out.join("");
+}
+
+function judge(c, cls) {
+  const outcome = c.success ? `solved in ${c.turns} turns` : `not solved in ${c.turns} turns`;
+  return row("judge>", `<span class="${cls}">${c.overall.toFixed(2)} / 4</span> on this conversation · ${outcome}`)
+       + row("", `"…${esc(c.comment)}…"`, "dim");
+}
+
+const slides = [
+  head(1, "the original tutor praises a wrong answer")
+    + row("problem", esc(D.problem)) + row("answer", esc(D.answer)) + sp
+    + convo(D.before, "red") + sp + judge(D.before, "red"),
+
+  head(2, "one call to claude")
+    + row("input", `the current tutor's code <span class="dim">(${D.old_lines} lines)</span>`)
+    + row("", `${D.n_opt} conversations <span class="dim">with the judge's scores and comments</span>`)
+    + D.past.map(p => row("", `its step-${p.step} code <span class="dim">(${p.kept ? "kept" : "not kept"}) and its score</span>`)).join("") + sp
+    + row("reply", '<span class="dim">&lt;analysis&gt;</span>')
+    + row("", '<span class="dim">failure patterns</span>')
+    + D.patterns.map((p, k) => row("", `  ${k + 1}. ${esc(p)}`)).join("")
+    + row("", '<span class="dim">new design</span>')
+    + D.design.map(d => row("", `  - ${esc(d)}`)).join("")
+    + row("", '<span class="dim">&lt;/analysis&gt;</span>')
+    + row("", `<span class="dim">&lt;code&gt;</span> ${D.new_lines} lines <span class="dim">&lt;/code&gt;</span>`),
+
+  head(3, "claude rewrites the tutor's code")
+    + row("original", `${String(D.old_lines).padStart(3)} lines  ${"█".repeat(Math.ceil(D.old_lines / 5))}`)
+    + row("new", `${String(D.new_lines).padStart(3)} lines  ${"█".repeat(Math.ceil(D.new_lines / 5))}`) + sp
+    + D.parts.map((p, k) => row("ABC"[k], `${esc(p.title)}  <span class="dim">lines ${p.ranges.map(([a, b]) => `${a}–${b}`).join(", ")}</span>`)
+        + row("", `<pre>${p.excerpt.map(([n, s]) => `<span class="dim">${String(n).padStart(3)}</span>  ${esc(s)}`).join("\n")}</pre>`)
+        + (k < D.parts.length - 1 ? sp : "")).join(""),
+
+  head(4, "same problem, same student, new tutor")
+    + convo(D.after, "green") + sp + judge(D.after, "green") + sp
+    + `<div class="dim">validation: average over ${D.n_val} problems claude never saw</div>`
+    + row("original", `${D.val.current.toFixed(2)}  <span class="dim">${bar(D.val.current)}</span>  ${pct(D.val.current_success)} solved`)
+    + row("new", `${D.val.new.toFixed(2)}  ${bar(D.val.new)}  ${pct(D.val.new_success)} solved`)
+    + row("", D.val.new > D.val.current ? `kept (${D.val.new.toFixed(2)} > ${D.val.current.toFixed(2)})` : "rejected",
+          D.val.new > D.val.current ? "green" : "red"),
+];
+
+const stage = document.getElementById("stage");
+stage.innerHTML = slides.map(h => `<section class="slide">${h}</section>`).join("");
+const els = [...stage.children];
+let s = 0;
+function go(i) {
+  s = Math.max(0, Math.min(els.length - 1, i));
+  els.forEach((el, k) => el.classList.toggle("on", k === s));
+  try { history.replaceState(null, "", `#${s + 1}`); } catch (e) {}  // some browsers refuse this on file:// pages
+}
+document.addEventListener("keydown", e => {
+  if (["ArrowRight", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); go(s + 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(s - 1); }
+  else if (e.key >= "1" && e.key <= String(els.length)) go(+e.key - 1);
+  else if (e.key === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+document.addEventListener("click", () => go(s + 1));
+function fit() {
+  const k = Math.min(innerWidth / 1600, innerHeight / 900);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+fit();
+go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

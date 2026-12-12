@@ -1,0 +1,90 @@
+[
+  {
+    "iter": 0,
+    "version": "v0",
+    "val": 2.504166666666667,
+    "accepted": true,
+    "cost": 0.3042091899999999,
+    "ablation": "no_past"
+  },
+  {
+    "iter": 1,
+    "version": "v1",
+    "parent": "v0",
+    "opt": 2.05,
+    "val": 2.3666666666666667,
+    "val_current": 2.425,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 58751,
+      "completion_tokens": 4829,
+      "cost": 0.165792
+    },
+    "cost": 1.1824507400000002,
+    "current_opt": "iter1_opt.jsonl"
+  },
+  {
+    "iter": 2,
+    "version": "v2",
+    "parent": "v0",
+    "opt": 2.716666666666667,
+    "val": 2.629166666666667,
+    "val_current": 2.3833333333333333,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 58751,
+      "completion_tokens": 5333,
+      "cost": 0.170832
+    },
+    "cost": 0.9986551000000001,
+    "current_opt": "iter1_opt.jsonl"
+  },
+  {
+    "iter": 3,
+    "version": "v3",
+    "parent": "v2",
+    "opt": 2.425,
+    "val": 2.5833333333333335,
+    "val_current": 2.6666666666666665,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 67774,
+      "completion_tokens": 6848,
+      "cost": 0.204028
+    },
+    "cost": 0.9753094200000001,
+    "current_opt": "iter2_cand_opt.jsonl"
+  },
+  {
+    "iter": 4,
+    "version": "v4",
+    "parent": "v2",
+    "opt": 2.425,
+    "val": 2.6083333333333334,
+    "val_current": 2.6791666666666667,
+    "accepted": false,
+    "improver_tokens": {
+      "prompt_tokens": 67774,
+      "completion_tokens": 6678,
+      "cost": 0.202328
+    },
+    "cost": 1.0185393299999999,
+    "current_opt": "iter2_cand_opt.jsonl"
+  },
+  {
+    "iter": 5,
+    "version": "v5",
+    "parent": "v2",
+    "opt": 2.825,
+    "val": 2.6875,
+    "val_current": 2.6125,
+    "accepted": true,
+    "improver_tokens": {
+      "prompt_tokens": 67774,
+      "completion_tokens": 6597,
+      "cost": 0.201518
+    },
+    "cost": 1.02150331,
+    "current_opt": "iter2_cand_opt.jsonl"
+  }
+]

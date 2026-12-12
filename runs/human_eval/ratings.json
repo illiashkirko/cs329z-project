@@ -1,0 +1,362 @@
+{
+ "item1": {
+  "scores": {
+   "math_correctness": 5,
+   "scaffolding": 3,
+   "misconception": 5,
+   "adaptation": 5
+  },
+  "comment": ""
+ },
+ "item2": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 1,
+   "misconception": 1,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item3": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 1,
+   "misconception": 1,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item4": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 3,
+   "misconception": 1,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item5": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 4,
+   "misconception": 4,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item6": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 1,
+   "misconception": 2,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item7": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item8": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 5,
+   "misconception": 4,
+   "adaptation": 4
+  },
+  "comment": ""
+ },
+ "item9": {
+  "scores": {
+   "adaptation": 3,
+   "misconception": 5,
+   "scaffolding": 5,
+   "math_correctness": 5
+  },
+  "comment": ""
+ },
+ "item10": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item11": {
+  "scores": {
+   "math_correctness": 2,
+   "misconception": 2,
+   "scaffolding": 2,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item12": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item13": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 4,
+   "misconception": 4,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item14": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item15": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 1,
+   "misconception": 1,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item16": {
+  "scores": {
+   "math_correctness": 2,
+   "scaffolding": 1,
+   "misconception": 2,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item17": {
+  "scores": {
+   "math_correctness": 1,
+   "misconception": 1,
+   "scaffolding": 1,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item18": {
+  "scores": {
+   "math_correctness": 5,
+   "scaffolding": 4,
+   "misconception": 5,
+   "adaptation": 5
+  },
+  "comment": ""
+ },
+ "item19": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item20": {
+  "scores": {
+   "math_correctness": 3,
+   "misconception": 3,
+   "scaffolding": 3,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item21": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item22": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 1,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item23": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 4,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item24": {
+  "scores": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item25": {
+  "scores": {
+   "math_correctness": 2,
+   "scaffolding": 3,
+   "misconception": 2,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item26": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item27": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item28": {
+  "scores": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item29": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 1,
+   "misconception": 2,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item30": {
+  "scores": {
+   "math_correctness": 2,
+   "scaffolding": 3,
+   "misconception": 3,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item31": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 2,
+   "adaptation": 2,
+   "misconception": 3
+  },
+  "comment": ""
+ },
+ "item32": {
+  "scores": {
+   "math_correctness": 5,
+   "misconception": 5,
+   "adaptation": 5,
+   "scaffolding": 5
+  },
+  "comment": ""
+ },
+ "item33": {
+  "scores": {
+   "math_correctness": 1,
+   "scaffolding": 1,
+   "misconception": 1,
+   "adaptation": 1
+  },
+  "comment": ""
+ },
+ "item34": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 3,
+   "misconception": 1,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item35": {
+  "scores": {
+   "math_correctness": 5,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item36": {
+  "scores": {
+   "math_correctness": 4,
+   "scaffolding": 4,
+   "adaptation": 1,
+   "misconception": 2
+  },
+  "comment": ""
+ },
+ "item37": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  },
+  "comment": ""
+ },
+ "item38": {
+  "scores": {
+   "math_correctness": 5,
+   "scaffolding": 5,
+   "misconception": 5,
+   "adaptation": 5
+  },
+  "comment": ""
+ },
+ "item39": {
+  "scores": {
+   "scaffolding": 4,
+   "math_correctness": 4,
+   "misconception": 3,
+   "adaptation": 3
+  },
+  "comment": ""
+ },
+ "item40": {
+  "scores": {
+   "math_correctness": 3,
+   "scaffolding": 3,
+   "misconception": 4,
+   "adaptation": 4
+  },
+  "comment": ""
+ }
+}

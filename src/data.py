@@ -1,6 +1,14 @@
 """MathDial scenarios, the opt / val / heldout splits, and answer parsing.
 
+Data cleaning (build_scenario): a MathDial row becomes a scenario only if it has a problem, a
+reference solution ending in a numeric answer, a student's incorrect solution ending in a
+different numeric answer, a student profile and the teacher's description of the confusion.
+One scenario per problem (qid); the problems are shuffled with config.SPLIT_SEED and cut into
+the splits in order, so no problem is in two splits.
+
 Usage: python -m src.data [--force]   (rebuilds data/splits/)
+       python -m src.data --add-val90 (adds the 90-problem validation split, nothing else)
+       python -m src.data --add-val60 (adds val60: the first 60 problems of val90)
 """
 
 import argparse
@@ -30,8 +38,8 @@ def parse_number(text: str, final_answer: bool = False):
 
 
 def fmt_number(x: float) -> str:
+    """A number as a person writes it: 12 rather than 12.0, 2.5 as is."""
     return str(int(x)) if float(x).is_integer() else f"{x:g}"
-
 
 
 def build_scenario(row: dict):
@@ -62,39 +70,87 @@ def build_scenario(row: dict):
 
 
 def read_jsonl(path) -> list:
+    """The records of a .jsonl file (one JSON object per line)."""
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
 
 
 def load_split(name: str) -> list:
-    return read_jsonl(config.SPLITS_DIR / f"{name}.jsonl")
+    """The scenarios of data/splits/<name>.jsonl."""
+    path = config.SPLITS_DIR / f"{name}.jsonl"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing; build the splits with: python -m src.data")
+    return read_jsonl(path)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--force", action="store_true", help="overwrite existing splits")
-    args = parser.parse_args()
-    if any((config.SPLITS_DIR / f"{s}.jsonl").exists() for s in config.SPLIT_SIZES) and not args.force:
-        raise SystemExit("Splits already exist. Use --force to rebuild them.")
+def write_split(name: str, scenarios: list):
+    """Write a split to data/splits/<name>.jsonl."""
+    (config.SPLITS_DIR / f"{name}.jsonl").write_text("".join(json.dumps(s) + "\n" for s in scenarios))
+    print(f"{name}: {len(scenarios)} scenarios")
 
+
+def shuffled_problems() -> tuple:
+    """(qids in the fixed shuffled order, qid -> scenario): one scenario per problem, so no
+    problem appears in two splits."""
     from datasets import load_dataset
 
-    by_qid = {}  # one scenario per problem, so no problem appears in two splits
+    by_qid = {}
     for row in load_dataset(config.MATHDIAL_DATASET)[config.MATHDIAL_SPLIT]:
         scn = build_scenario(row)
         if scn and scn["qid"] not in by_qid:
             by_qid[scn["qid"]] = scn
     qids = sorted(by_qid)
     random.Random(config.SPLIT_SEED).shuffle(qids)
+    return qids, by_qid
+
+
+def add_val90():
+    """Write val90: the val problems plus the next EXTRA_VAL problems in the same
+    shuffled order (after opt, val and heldout), leaving every existing split unchanged."""
+    qids, by_qid = shuffled_problems()
+    start = 0
+    for name, size in config.SPLIT_SIZES.items():
+        if [s["id"] for s in load_split(name)] != qids[start:start + size]:
+            raise SystemExit(f"data/splits/{name}.jsonl doesn't match the shuffled order, so new "
+                             "problems might overlap it")
+        start += size
+    if start + config.EXTRA_VAL > len(qids):
+        raise SystemExit(f"Only {len(qids)} usable problems")
+    write_split("val90", load_split("val") + [by_qid[q] for q in qids[start:start + config.EXTRA_VAL]])
+
+
+def add_val60():
+    """Write val60: the first 60 problems of val90, i.e. the val problems plus the next 30."""
+    val90, val = load_split("val90"), load_split("val")
+    if [s["id"] for s in val90[:len(val)]] != [s["id"] for s in val]:
+        raise SystemExit("data/splits/val90.jsonl doesn't start with the val problems")
+    write_split("val60", val90[:60])
+
+
+def main():
+    """Build the splits (or add val90 / val60) from MathDial."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--force", action="store_true", help="overwrite existing splits")
+    parser.add_argument("--add-val90", action="store_true",
+                        help=f"only write val90.jsonl (val plus {config.EXTRA_VAL} new problems)")
+    parser.add_argument("--add-val60", action="store_true",
+                        help="only write val60.jsonl (the first 60 problems of val90)")
+    args = parser.parse_args()
+    if args.add_val90:
+        return add_val90()
+    if args.add_val60:
+        return add_val60()
+    if any((config.SPLITS_DIR / f"{s}.jsonl").exists() for s in config.SPLIT_SIZES) and not args.force:
+        raise SystemExit("Splits already exist. Use --force to rebuild them.")
+
+    qids, by_qid = shuffled_problems()
     if sum(config.SPLIT_SIZES.values()) > len(qids):
         raise SystemExit(f"Only {len(qids)} usable problems")
 
     config.SPLITS_DIR.mkdir(parents=True, exist_ok=True)
     start = 0
     for name, size in config.SPLIT_SIZES.items():
-        scenarios = [by_qid[q] for q in qids[start:start + size]]
+        write_split(name, [by_qid[q] for q in qids[start:start + size]])
         start += size
-        (config.SPLITS_DIR / f"{name}.jsonl").write_text("".join(json.dumps(s) + "\n" for s in scenarios))
-        print(f"{name}: {len(scenarios)} scenarios")
     for scn in load_split("opt")[:3]:
         print("\n" + json.dumps(scn, indent=2))
 

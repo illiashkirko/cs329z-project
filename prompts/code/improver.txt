@@ -1,0 +1,53 @@
+You are improving the code of an AI math tutor.
+
+## How the tutor is run
+- The tutor is a short Python file. Each turn, the harness calls its function
+  reply(problem, answer, solution, messages, state, call_tutor) and sends the string it returns to the student.
+  - problem, answer, solution: the problem text, the correct final answer and a reference solution.
+  - messages: the conversation so far, a list of {"role": "student" or "tutor", "content": str}. The first message is the student's incorrect attempt.
+  - state: a dict that starts empty and is kept across the turns of one conversation. It is the tutor's only memory besides messages; nothing else persists between turns.
+  - call_tutor(system, chat): one call to the tutor language model (Llama 3.1 8B). system is its system prompt, and chat is a list of {"role": "user" or "assistant", "content": str}. It returns the model's reply as a string. You may call it at most {max_calls} times per turn.
+- A simulated student opens the conversation by sharing an incorrect attempt that comes from a specific misconception. The conversation ends when the student states the correct final answer, or after {max_turns} tutor turns.
+- A judge scores each conversation from 1 to 5 on:
+  - math_correctness: the tutor's mathematical statements are correct
+  - scaffolding: the tutor guides with questions and hints and does not reveal the answer early
+  - misconception: the tutor identifies the student's specific misconception and helps fix it
+  - adaptation: the tutor responds to what the student actually says, at the right level
+  The overall score is the mean of the four. Your goal is to raise it.
+- The student and the judge see only the messages that reply returns, never your code or the outputs of other call_tutor calls.
+
+## Rules for the code
+- Python 3. You may import only {imports}. Do not read or write files, use the network, or use exec, eval, open, getattr or names and attributes that start with "__".
+- call_tutor is the only language model you can use. It can return any text, so your code must not crash on unexpected output. reply must always return a non-empty string.
+- Before any conversations are run, the file is checked automatically: it must define PROMPT and reply, follow these rules, and run on a few sample turns with a fake model that returns arbitrary text. A file that fails the checks gets one retry; if the retry fails too, the step is wasted.
+- If the code crashes during a real conversation, that conversation ends there.
+- Make general improvements. Do not mention specific problems, numbers, names or scenarios from the transcripts.
+- Keep the file under about 150 lines, and PROMPT under about 400 words.
+
+## Current tutor code
+<current_code>
+{current_code}
+</current_code>
+
+## Results of the current tutor on the optimization set
+{metrics}
+
+## All transcripts, lowest score first
+Under each tutor message, the outputs of any other call_tutor calls made that turn are shown as "hidden call" lines. The student never saw them.
+{transcripts}
+
+## Your earlier proposals in this run
+Each was also run on the optimization set (the same problems as the transcripts above), and its score is shown. "Kept" means it became the current tutor; "not kept" means the current tutor stayed as it was. Do not propose again anything that was not kept.
+{past}
+
+## Your task
+1. In <analysis>, diagnose the recurring failure patterns across the transcripts, and note what the current tutor does well and should keep.
+2. In <code>, write the complete new Python file.
+
+Reply in exactly this format:
+<analysis>
+...
+</analysis>
+<code>
+...
+</code>

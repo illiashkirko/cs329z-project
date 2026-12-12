@@ -1,7 +1,17 @@
 .env
 __pycache__/
 .pytest_cache/
-runs/
-examples/*/report/
 .DS_Store
-examples/viewer.html
+
+# Run outputs. Only the paper's runs and results are shared (so the quick start, the demo,
+# the tables and the figures work without rerunning anything); the rest stay local.
+runs/*
+!runs/r5_prompt_only/
+!runs/r5_code/
+!runs/r5_combined/
+!runs/r5_code_no_past/
+!runs/r5_code_no_comments/
+!runs/r5_code_no_val_gate/
+!runs/final_r5/
+!runs/human_eval/
+runs/human_eval/ratings.tmp

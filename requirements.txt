@@ -1,6 +1,7 @@
-openai>=1.40
-datasets>=2.19
-matplotlib>=3.8
-python-dotenv>=1.0
-tqdm>=4.66
-pytest>=8.0
+# Exact versions the experiments were run with (Python 3.10.19).
+openai==2.21.0
+datasets==4.5.0
+matplotlib==3.10.8
+python-dotenv==1.2.1
+tqdm==4.67.3
+pytest==9.0.2

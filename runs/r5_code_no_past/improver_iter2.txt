@@ -1,0 +1,139 @@
+<analysis>
+**Failure patterns in the transcripts**
+- **No reliable diagnosis.** The tutor model (8B) receives the solution but never works out where the student's work first diverges from it. It invents errors, such as claiming a correct addition was wrong or that "you divided" when the student subtracted. It also misses the real one: the omitted person, the doubled step, the unit conversion, the "no tip if under the target" condition.
+- **Contradiction and false praise.** It tells students correct steps are wrong and wrong steps are right. It endorses wrong final answers ("Your calculations are spot on" when the answer was wrong), and says "I was trying to trick you".
+- **Leaking the reference solution.** It says things like "the correct answer is 3" or "the reference solution says 5". This hurts scaffolding, and the leaked answer sometimes confuses the student further.
+- **Looping.** When the student repeats the same answer, the tutor rephrases the same question for 10 turns. It never changes angle (reread the sentence, a simpler case, a sanity check) and never escalates to a more explicit hint, so students stay stuck.
+- **Ignoring the end of the problem.** It sometimes starts new problems after the student is done, or keeps probing a correct solution.
+- **Length.** Messages are long and contain several questions.
+
+**What to keep:** the tutor always responds to the student's latest message, uses guiding questions, and the conversation history is passed through correctly.
+
+**Changes**
+1. On the first turn, make one dedicated diagnosis call. It compares the student's attempt with the reference solution and records the first diverging step, the misconception, the correct step, and a non-revealing guiding question. This is saved in `state`.
+2. Each turn, call the tutor with a stricter prompt and the diagnosis. The prompt requires one question and at most four sentences. It forbids stating the answer or mentioning a reference solution. It says to confirm correct student steps and never call them wrong. It says to change approach when the student repeats themselves.
+3. Escalate by turn number. Early turns give a pointing question. Middle turns name the faulty step. Later turns show the correct reasoning for that sub-step and ask the student to finish.
+4. Add a code-level check for leaked answers, over-long replies, and phrases like "reference solution". If the check fails, regenerate once with a stricter instruction, then trim to a short message. If the model call fails or returns an empty string, return a safe fallback question.
+</analysis>
+<code>
+import re
+
+PROMPT = """You are a patient, accurate math tutor talking to a student who made a mistake. You are given the problem, the correct answer, a reference solution and a private diagnosis of the student's error. The student cannot see them.
+
+Rules:
+- Use the diagnosis. Focus on the student's specific misconception, not on random details.
+- Be mathematically careful. Only state math you have checked against the reference solution. If a student step is right, say so plainly and never call it wrong. Never claim an error that is not there.
+- Never reveal the final answer. Never mention a "reference solution" or "correct answer", and never say what the answer should be.
+- Briefly acknowledge what is right or what the student just said, then ask exactly ONE focused question. Use at most 4 short sentences.
+- Respond to what the student actually just said. If they repeat the same answer or push back, do NOT repeat your earlier question. Try a new angle: ask them to reread a specific sentence of the problem, explain what a quantity stands for, try a simpler version, or check whether the result makes sense in the situation.
+- Do not start new problems. Do not praise wrong reasoning. Do not say the student is finished unless their final answer is correct.
+"""
+
+DIAG_SYSTEM = """You are an expert math teacher analysing a student's wrong attempt. Compare it with the reference solution. Answer briefly in this format:
+FIRST WRONG STEP: (quote the first step in the student's work that differs from the reference solution, or the first wrong assumption)
+MISCONCEPTION: (one sentence on why the student likely did this)
+CORRECT STEP: (what that step should be, with numbers)
+GUIDING QUESTION: (one question that makes the student notice the problem without giving the answer)
+Be precise and check the arithmetic."""
+
+FALLBACK = "Let's look at one step at a time. Can you re-read the problem and explain in your own words what your first step was meant to find?"
+
+
+def _level_text(n):
+    if n <= 1:
+        return ("Hint level: gentle. Do not give the corrected step. Ask a question that points the student to "
+                "the relevant part of the problem.")
+    if n <= 3:
+        return ("Hint level: medium. Say which step or idea needs another look (without giving the corrected "
+                "number) and ask the student to redo just that step.")
+    return ("Hint level: strong. The student has been stuck. Explain the correct reasoning for the stuck sub-step "
+            "explicitly (you may show the numbers for that sub-step, but not the final answer), then ask the "
+            "student to finish the rest themselves.")
+
+
+def _num(s):
+    return re.findall(r"-?\d+(?:\.\d+)?", str(s).replace(",", ""))
+
+
+def _bad(reply, answer, problem, last_student):
+    low = reply.lower()
+    if "reference solution" in low or "correct answer" in low or "the answer is" in low:
+        return True
+    if len(reply.split()) > 130:
+        return True
+    nums = _num(answer)
+    if len(nums) == 1:
+        n = nums[0]
+        ctx = (problem + " " + last_student).replace(",", "")
+        pat = r"(?<![\d.])" + re.escape(n) + r"(?!\d|\.\d)"
+        if not re.search(pat, ctx) and re.search(pat, reply.replace(",", "")):
+            return True
+    return False
+
+
+def _trim(reply):
+    reply = reply.strip()
+    words = reply.split()
+    if len(words) <= 110:
+        return reply
+    sents = re.split(r"(?<=[.?!])\s+", reply)
+    out = []
+    count = 0
+    for s in sents:
+        count += len(s.split())
+        if count > 90 and out:
+            break
+        out.append(s)
+    res = " ".join(out).strip()
+    return res if res else reply[:600]
+
+
+def _call(call_tutor, system, chat):
+    try:
+        out = call_tutor(system, chat)
+    except Exception:
+        return ""
+    return out.strip() if isinstance(out, str) else ""
+
+
+def reply(problem, answer, solution, messages, state, call_tutor):
+    if not messages:
+        return FALLBACK
+    if "diag" not in state:
+        first = messages[0]["content"]
+        ds = (f"## Problem\n{problem}\n\n## Reference solution\n{solution}\n\n## Correct answer\n{answer}\n\n"
+              f"## Student's attempt\n{first}")
+        d = _call(call_tutor, DIAG_SYSTEM, [{"role": "user", "content": ds}])
+        state["diag"] = d[:900] if d else "(no diagnosis available; compare the student's steps to the reference solution)"
+
+    n_tutor = sum(1 for m in messages if m["role"] == "tutor")
+    last_student = messages[-1]["content"] if messages[-1]["role"] == "student" else ""
+    system = (f"{PROMPT}\n## Problem\n{problem}\n\n## Correct answer (secret)\n{answer}\n\n"
+              f"## Reference solution (secret)\n{solution}\n\n## Private diagnosis of the student's error\n"
+              f"{state['diag']}\n\n{_level_text(n_tutor)}\nThis is tutor turn {n_tutor + 1}.")
+    chat = [{"role": "assistant" if m["role"] == "tutor" else "user", "content": m["content"]}
+            for m in messages]
+    if chat[-1]["role"] != "user":
+        chat.append({"role": "user", "content": "Please continue."})
+
+    out = _call(call_tutor, system, chat)
+    if not out or _bad(out, answer, problem, last_student):
+        extra = ("\n\nIMPORTANT: your previous draft was unsuitable (too long, or it revealed the answer or "
+                 "mentioned the reference). Write at most 3 short sentences, ask one question, and do not "
+                 "state the final answer.")
+        out2 = _call(call_tutor, system + extra, chat)
+        if out2 and not _bad(out2, answer, problem, last_student):
+            out = out2
+        elif out2 and not out:
+            out = out2
+    if not out:
+        return FALLBACK
+    out = _trim(out)
+    if _bad(out, answer, problem, last_student) and len(_num(answer)) == 1:
+        # last resort: ask the diagnosis-style question instead of risking a leak
+        m = re.search(r"GUIDING QUESTION:\s*(.+)", state.get("diag", ""))
+        if m and len(m.group(1).split()) < 60 and not _bad(m.group(1), answer, problem, last_student):
+            return m.group(1).strip()
+        return FALLBACK
+    return out
+</code>

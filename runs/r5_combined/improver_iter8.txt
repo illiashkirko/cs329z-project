@@ -1,0 +1,12 @@
+<analysis>
+Main failure patterns:
+1. The tutor makes wrong math claims or confirms wrong answers. Examples are confirming 144, 1620, 71, 30, 2800 and 14100 as correct, inventing "$9", and claiming "about" means "more than 90". Several tutors also asserted false things about the student's work, such as "you didn't take 1.5 into account" and "12 instead of 10". The "keep" verify and final_check text asks the tutor to check, but it is vague and does not tie the check to an explicit comparison with the correct answer. The tutor often drifts into praising or accepting the student's final answer. compare_explicit makes the tutor compare the latest answer against the correct answer each turn. That should reduce false confirmations and false "that's wrong" statements.
+2. The tutor leaks or mentions the reference. Transcript 5 quoted the reference solution, and transcript 16 said "matches the reference solution". The "keep" secrecy wording forbids this, but only partly: the tutor still said things like "this matches the idea in the reference". quote_ban explicitly forbids mentioning or quoting the reference and its numbers, which is stricter.
+3. Comparing against the reference in the silent step helps the tutor find the real first error. It is mostly the misreads and omissions (the missing daughter, the $25 conditional, double-counting) that the tutor misses. The recompute step as written has the tutor recompute only the student's work, so it never notices that the student's setup differs from the intended one. compare_reference should help it spot the real misconception. The risk is that the tutor quotes the reference, so it should be paired with quote_ban.
+4. Repetition and looping: the same question is asked repeatedly and the tutor does not change approach when the student restates the answer (transcripts 1, 4, 10, 14). The "keep" escalation is more structured, with an explicit third-try step that names the misread phrase. I will keep it, since it forces concrete naming after failed tries.
+
+I'll change secrecy to quote_ban, recompute to compare_reference, and final_check to compare_explicit. Verify stays at keep, since its detail is useful, and escalation stays at keep.
+</analysis>
+<settings>
+{"secrecy": "quote_ban", "recompute": "compare_reference", "verify": "keep", "final_check": "compare_explicit", "escalation": "keep"}
+</settings>

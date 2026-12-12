@@ -1,0 +1,21 @@
+{
+  "mode": "code",
+  "ablation": null,
+  "models": {
+    "tutor": "meta-llama/llama-3.1-8b-instruct",
+    "student": "google/gemini-3.5-flash-lite",
+    "judge": "openai/gpt-5-mini",
+    "improver": "anthropic/claude-sonnet-5.5"
+  },
+  "student_prompt": "student_strict.txt",
+  "judge_prompt": "judge.txt",
+  "reasoning_effort": {
+    "openai/gpt-5-mini": "low"
+  },
+  "val_split": "val60",
+  "rerun_current": true,
+  "accept_threshold": 0.0,
+  "reuse_current_opt": true,
+  "steps_copied_from": "r4_code",
+  "steps_copied": 8
+}

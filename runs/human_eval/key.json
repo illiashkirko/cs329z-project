@@ -1,0 +1,402 @@
+{
+ "item1": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000664",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item2": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000657",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 1
+  }
+ },
+ "item3": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000664",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 1,
+   "misconception": 1,
+   "adaptation": 2
+  }
+ },
+ "item4": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000043",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  }
+ },
+ "item5": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000843",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item6": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000043",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item7": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000657",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item8": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000880",
+  "judge": {
+   "math_correctness": 5,
+   "scaffolding": 2,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item9": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000880",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 4,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item10": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "6000066",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 3
+  }
+ },
+ "item11": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000454",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item12": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000454",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item13": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000892",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 4,
+   "adaptation": 3
+  }
+ },
+ "item14": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000880",
+  "judge": {
+   "math_correctness": 5,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 3
+  }
+ },
+ "item15": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "6000066",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 1
+  }
+ },
+ "item16": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000843",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 1
+  }
+ },
+ "item17": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000709",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item18": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000892",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 2,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item19": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000664",
+  "judge": {
+   "math_correctness": 3,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item20": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000043",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 3,
+   "misconception": 2,
+   "adaptation": 3
+  }
+ },
+ "item21": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000709",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item22": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000892",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item23": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000657",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 4,
+   "adaptation": 3
+  }
+ },
+ "item24": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000657",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 1
+  }
+ },
+ "item25": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000709",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item26": {
+  "tutor": "original_prompt",
+  "scenario_id": "6000066",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  }
+ },
+ "item27": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000356",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  }
+ },
+ "item28": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000880",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 4,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item29": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000843",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 1
+  }
+ },
+ "item30": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000356",
+  "judge": {
+   "math_correctness": 3,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item31": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000664",
+  "judge": {
+   "math_correctness": 3,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item32": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000356",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 3,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item33": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "6000066",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 2,
+   "adaptation": 2
+  }
+ },
+ "item34": {
+  "tutor": "r5_combined_v5",
+  "scenario_id": "5000454",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  }
+ },
+ "item35": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000356",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item36": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000709",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item37": {
+  "tutor": "original_prompt",
+  "scenario_id": "5000454",
+  "judge": {
+   "math_correctness": 1,
+   "scaffolding": 2,
+   "misconception": 1,
+   "adaptation": 2
+  }
+ },
+ "item38": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000043",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 2,
+   "misconception": 4,
+   "adaptation": 4
+  }
+ },
+ "item39": {
+  "tutor": "r5_prompt_only_v5",
+  "scenario_id": "5000843",
+  "judge": {
+   "math_correctness": 4,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 2
+  }
+ },
+ "item40": {
+  "tutor": "r5_code_v4",
+  "scenario_id": "5000892",
+  "judge": {
+   "math_correctness": 2,
+   "scaffolding": 2,
+   "misconception": 3,
+   "adaptation": 3
+  }
+ }
+}

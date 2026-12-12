@@ -1,0 +1,13 @@
+<analysis>
+Recurring failures:
+- The tutor makes wrong or confusing math claims, which is the most common problem. Examples: "1.5 minutes = 90 minutes", "10×150% = 150", "x+6 is Heracles' age", and calling correct steps wrong. The tutor also repeats "you correctly... however..." and invents numbers or reference quotes. These mistakes appear in nearly every low-scoring transcript, so math_correctness is the weakest score.
+- The tutor often quotes or leans on the reference solution (e.g. "the reference solution mentions...", "28 slices", "5:8 ratio"). This leaks reference numbers and produces hallucinated or confused statements. The "keep" opening_rule already forbids quoting the reference, but the tutor ignores it. The restriction is a single sentence in the prompt and is not reinforced elsewhere.
+- When the student repeats the same answer, the tutor rephrases the same question over and over (transcripts 1, 10, 12, 13). The "keep" adapt_stuck text already asks for a change of approach, but the tutor fails to follow it. A simpler, concrete rule may work better.
+- The tutor often fails to confirm a correct answer cleanly, or it endorses a wrong one (transcripts 7, 10). The final_check step is long and could be made more direct.
+- The long verify_steps text may cause the tutor to over-think and insert "however" corrections. Still, the detailed checklist (first divergence, a specific cause) gives the best chance of identifying the misconception. I'd keep it.
+
+Change to try: use the simpler acknowledge setting, "none_unless_needed". This cuts the empty "you correctly... however..." praise that leads to false statements. Also switch adapt_stuck to "simple", which gives a concrete hint after two attempts without a long menu of strategies. This should reduce the tutor's rambling and the self-contradictions. Keep opening_rule, verify_steps and final_check as they are.
+</analysis>
+<settings>
+{"opening_rule": "keep", "verify_steps": "keep", "final_check": "keep", "acknowledge": "none_unless_needed", "adapt_stuck": "simple"}
+</settings>

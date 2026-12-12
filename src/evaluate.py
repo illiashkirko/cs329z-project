@@ -1,7 +1,10 @@
 """Run a tutor prompt on a split and grade every conversation with an LLM judge.
 
 Usage: python -m src.evaluate --prompt prompts/prompt_only/tutor_v0.txt --split val \
-           --out runs/smoke/v0_val.jsonl [--limit 3] [--eval-judge]
+           --out runs/smoke/v0_val.jsonl [--limit 3] [--show] [--eval-judge]
+A --prompt ending in .py is run as a code tutor (src/code_level.py); --prompt none runs the
+no-tutor baseline. --show prints each conversation with the judge's scores and comment.
+Conversations use seed 0, as on the held-out set.
 """
 
 import argparse
@@ -27,7 +30,7 @@ def judge(scn: dict, record: dict, model: str = config.JUDGE_MODEL) -> dict:
     else:
         outcome = f"The student did not reach the correct answer within {config.MAX_TURNS} tutor turns."
     prompt = config.fill_prompt(
-        "judge.txt", problem=scn["problem"], answer=fmt_number(scn["answer"]),
+        config.JUDGE_PROMPT, problem=scn["problem"], answer=fmt_number(scn["answer"]),
         misconception=scn["misconception"], outcome=outcome,
         transcript=format_transcript(record["messages"]))
     messages = [{"role": "user", "content": prompt}]
@@ -51,7 +54,6 @@ def judge(scn: dict, record: dict, model: str = config.JUDGE_MODEL) -> dict:
 
     record.update(scores=None, overall=None, comment=f"JUDGE PARSE FAILURE: {text[:300]}")
     return record
-
 
 
 def evaluate(prompt_text, split: str, out_path, seeds=(0,), version: str = "",
@@ -115,19 +117,58 @@ def metrics(records: list) -> dict:
     }
 
 
+def show(records: list) -> None:
+    """Print each conversation, its outcome and the judge's scores and comment."""
+    for r in records:
+        print(f"\n=== scenario {r['scenario_id']}: "
+              f"{'solved' if r['success'] else 'not solved'} after {r['n_turns']} tutor turns ===")
+        print(format_transcript(r["messages"]))
+        if r["scores"]:
+            print("\nJudge: " + ", ".join(f"{d} {r['scores'][d]}" for d in config.RUBRIC_DIMS)
+                  + f" (overall {r['overall']:.2f})\n" + r["comment"])
+        else:
+            print(f"\nJudge: {r['comment']}")
+
+
+def load_tutor(path: str):
+    """The tutor at `path` as evaluate() runs it: prompt text, a checked code tutor (.py), or
+    None for "none" (the no-tutor baseline). Exits with a clear message if it can't be used."""
+    if path == "none":
+        return None
+    file = Path(path)
+    if not file.is_file():
+        raise SystemExit(f"--prompt {path}: no such file")
+    if file.suffix != ".py":
+        return file.read_text()
+    from src.code_level import CodeTutor, check  # here to avoid a circular import
+    errors = check(file.read_text())
+    if errors:
+        raise SystemExit(f"--prompt {path} is not a valid code tutor:\n  - " + "\n  - ".join(errors))
+    return CodeTutor(file.read_text())
+
+
 def main():
+    """Run and judge one tutor on a split, and print its metrics."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--prompt", required=True, help="path to a tutor prompt file")
-    parser.add_argument("--split", default="val", choices=["opt", "val", "heldout"])
+    parser.add_argument("--prompt", required=True,
+                        help="tutor prompt file (.txt), code tutor (.py), or none (no tutor)")
+    parser.add_argument("--split", default="val", choices=["opt", "val", config.VAL_SPLIT, "heldout"])
     parser.add_argument("--out", required=True, help="output .jsonl path")
     parser.add_argument("--limit", type=int, default=None, help="only the first N scenarios")
     parser.add_argument("--eval-judge", action="store_true", help="score with the evaluation judge")
+    parser.add_argument("--show", action="store_true",
+                        help="print each conversation with the judge's scores and comment")
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be at least 1")
 
+    tutor = load_tutor(args.prompt)
     config.check_ready()
-    records = evaluate(Path(args.prompt).read_text(), args.split, args.out,
+    records = evaluate(tutor, args.split, args.out,
                        version=Path(args.prompt).stem, limit=args.limit,
                        judge_model=config.EVAL_JUDGE_MODEL if args.eval_judge else config.JUDGE_MODEL)
+    if args.show:
+        show(records)
     m = metrics(records)
     print(f"n={len(records)}  overall {m['overall']:.2f}  "
           + "  ".join(f"{d} {m[d]:.2f}" for d in config.RUBRIC_DIMS)

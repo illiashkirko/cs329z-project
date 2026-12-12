@@ -47,6 +47,7 @@ h2 { font-size: 18px; margin: 36px 0 12px; }
 details summary { cursor: pointer; color: var(--accent); margin-top: 6px; }
 .diff ins { background: var(--ins); text-decoration: none; border-radius: 3px; }
 details ul { margin: 6px 0; padding-left: 20px; color: var(--muted); }
+.code, .code + ul, pre { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 td { padding: 5px 8px 5px 0; vertical-align: top; border-top: 1px solid var(--line); }
 td.k { font-family: ui-monospace, Menlo, monospace; font-size: 13px; white-space: nowrap; width: 1%; padding-right: 18px; }
@@ -125,7 +126,7 @@ function renderTabs() {
 }
 
 function renderChart() {
-  const all = RUNS.flatMap(r => r.steps.map(s => s.val));
+  const all = RUNS.flatMap(r => r.steps.map(s => s.val)).filter(v => v !== null);
   const lo = Math.floor((Math.min(...all) - 0.15) * 5) / 5, hi = Math.ceil((Math.max(...all) + 0.15) * 5) / 5;
   const box = document.getElementById("chart");
   const W = Math.max(box.clientWidth - 38, 300), H = 260, L = 44, R = 24, T = 24, B = 36;
@@ -145,6 +146,7 @@ function renderChart() {
   });
   svg += `<path d="${path}" fill="none" stroke="${c("--accent")}" stroke-width="2.5"/>`;
   run.steps.forEach((s, i) => {
+    if (s.invalid) return;  // a wasted step has no score
     const fill = s.accepted ? c("--accent") : c("--surface");
     svg += `<circle cx="${x(i)}" cy="${y(s.val)}" r="7" fill="${fill}" stroke="${c("--accent")}" stroke-width="2"><title>${s.version}: ${f2(s.val)}, success ${pct(s.success)}</title></circle>`;
     svg += `<text x="${x(i) + (i === 0 ? 10 : 0)}" y="${y(s.val) - 13}" text-anchor="${i === 0 ? "start" : "middle"}" style="fill:${c("--ink")};font-size:13px">${f2(s.val)}</text>`;
@@ -178,18 +180,21 @@ function renderChange(parent, ch) {
     parent.append(t);
     return;
   }
+  const code = ch.kind === "code", unit = code ? "lines" : "sentences";
   const added = ch.new.filter(([op]) => op === "+").length;
-  parent.append(el("div", "note", `${ch.words_before} → ${ch.words_after} words · ${added} sentences added or reworded (highlighted) · ${ch.removed.length} removed`));
-  const d = el("div", "text diff");
+  parent.append(el("div", "note", code
+    ? `${ch.lines_before} → ${ch.lines_after} lines · ${added} lines added or changed (highlighted) · ${ch.removed.length} removed`
+    : `${ch.words_before} → ${ch.words_after} words · ${added} sentences added or reworded (highlighted) · ${ch.removed.length} removed`));
+  const d = el("div", "text diff" + (code ? " code" : ""));
   ch.new.forEach(([op, text]) => d.append(op === "=" ? document.createTextNode(text) : el("ins", "", text)));
   const det = el("details");
-  det.append(el("summary", "", "Show the new prompt"), d);
+  det.append(el("summary", "", code ? "Show the new code" : "Show the new prompt"), d);
   parent.append(det);
   if (ch.removed.length) {
     const rem = el("details");
     const list = el("ul");
     ch.removed.forEach(s => list.append(el("li", "", s)));
-    rem.append(el("summary", "", `Show the ${ch.removed.length} removed sentences`), list);
+    rem.append(el("summary", "", `Show the ${ch.removed.length} removed ${unit}`), list);
     parent.append(rem);
   }
 }
@@ -203,8 +208,15 @@ function renderSteps() {
     if (s.iter === 0) {
       head.append(el("strong", "", "Start: tutor v0"),
                   el("span", "flow", `validation ${f2(s.val)} · success ${pct(s.success)}`));
-      card.append(head, el("div", "label", run.mode === "constrained" ? "Starting settings (= the original prompt)" : "Starting prompt"));
+      card.append(head, el("div", "label", {constrained: "Starting settings (= the original prompt)",
+                                             code: "Starting code (= the original prompt, one call)"}[run.mode] || "Starting prompt"));
       renderTutor(card, s.tutor);
+      if (run.mode === "code") card.lastChild.classList.add("code");
+    } else if (s.invalid) {
+      head.append(el("strong", "", `Step ${s.iter}: candidate ${s.version}`),
+                  el("span", "badge rejected", "wasted: failed the checks"));
+      card.append(head, el("div", "label", "Claude's diagnosis"), el("div", "text", s.analysis),
+                  el("div", "label", "Automated checks failed twice"), el("div", "text code", s.errors));
     } else {
       head.append(el("strong", "", `Step ${s.iter}: candidate ${s.version}`),
                   el("span", "badge " + (s.accepted ? "kept" : "rejected"), s.accepted ? "kept" : "rejected"));
@@ -217,7 +229,7 @@ function renderSteps() {
         const det = el("details"); det.append(el("summary", "", "Read the full analysis"), el("div", "text", s.analysis));
         card.append(det);
       }
-      card.append(el("div", "label", run.mode === "constrained" ? "Settings Claude chose" : "Prompt change"));
+      card.append(el("div", "label", {constrained: "Settings Claude chose", code: "Code change"}[run.mode] || "Prompt change"));
       renderChange(card, s.change);
     }
     box.append(card);
@@ -237,9 +249,10 @@ function fillSelect(sel, options, value) {
 }
 
 function setupCompare() {
-  const versions = run.steps.map(s => s.version);
-  const bestCand = run.best !== "v0" ? run.best
-    : run.steps.slice(1).reduce((a, b) => (b.val > a.val ? b : a)).version;
+  const scored = run.steps.filter(s => !s.invalid);
+  const versions = scored.map(s => s.version);
+  const bestCand = run.best !== "v0" || scored.length < 2 ? run.best
+    : scored.slice(1).reduce((a, b) => (b.val > a.val ? b : a)).version;
   fillSelect(document.getElementById("left-select"), versions.map(v => [v, versionLabel(v)]), "v0");
   fillSelect(document.getElementById("right-select"), versions.map(v => [v, versionLabel(v)]), bestCand);
   fillProblems();

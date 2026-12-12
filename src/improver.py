@@ -1,5 +1,5 @@
-"""Improvement agent, shared by both modes (src/prompt_only.py, src/constrained.py):
-build Claude's view of the opt results, and call Claude."""
+"""Improvement agent, shared by every mode (src/prompt_only.py, src/constrained.py,
+src/code_level.py, src/combined.py): build Claude's view of the opt results, and call Claude."""
 
 from pathlib import Path
 
@@ -9,9 +9,11 @@ from src.data import load_split
 from src.evaluate import metrics
 
 
-def feedback(opt_records: list) -> dict:
+def feedback(opt_records: list, transcript=format_transcript) -> dict:
     """Fields for an improver prompt: max_turns, metrics (summary of the opt results) and
-    transcripts (all opt transcripts, lowest score first, with scores and judge comments)."""
+    transcripts (all opt transcripts, lowest score first, with scores and judge comments; a
+    record without a "comment" key is shown without one). `transcript` formats one
+    conversation's messages."""
     m = metrics(opt_records)
     metrics_text = "\n".join([f"- conversations: {len(opt_records)}",
                               f"- mean overall score: {m['overall']:.2f}",
@@ -33,8 +35,10 @@ def feedback(opt_records: list) -> dict:
             f"Student misconception: {scn['misconception']}\n"
             f"Overall: {scores} | student success: {'yes' if r['success'] else 'no'}"
             f" | tutor turns: {r['n_turns']}\n"
-            f"Judge comment: {r['comment']}\n\n"
-            f"{format_transcript(r['messages'])}")
+            + (f"Judge comment: {r['comment']}\n" if "comment" in r else "")
+            + (f"The tutor's code crashed, which ended the conversation: {r['error']}\n"
+               if r.get("error") else "")
+            + f"\n{transcript(r['messages'])}")
     return dict(max_turns=config.MAX_TURNS, metrics=metrics_text,
                 transcripts="\n\n---\n\n".join(blocks))
 

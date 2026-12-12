@@ -1,0 +1,7 @@
+{
+  "opening_rule": "keep",
+  "verify_steps": "keep",
+  "final_check": "keep",
+  "acknowledge": "none_unless_needed",
+  "adapt_stuck": "simple"
+}

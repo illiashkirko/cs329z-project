@@ -43,13 +43,22 @@ def propose(current: dict, opt_records: list, run_dir: Path, i: int, past: list)
     Saves Claude's reply to improver_iter{i}.txt, the settings to prompts/v{i}.json and the
     filled prompt to prompts/v{i}.txt. Returns (settings, usage). An invalid reply gets one
     retry that tells Claude what was wrong (saved to improver_iter{i}_retry.txt)."""
-    options = load_settings()["options"]
+    return propose_settings(current, opt_records, run_dir, i, past, load_settings()["options"],
+                            to_prompt)
+
+
+def propose_settings(current: dict, opt_records: list, run_dir: Path, i: int, past: list,
+                     options: dict, render, about: dict = None):
+    """propose() for any settings: `options` is {setting: {value: text}}, `render` turns
+    settings into the tutor's prompt, and `about` optionally describes each setting (the
+    combined mode's settings, src/combined.py, which Claude designs itself)."""
     options_text = "\n".join(
-        f"- {name}:\n" + "\n".join(f"  - {value}: {sentence or '(adds no sentence)'}" for value, sentence in values.items())
+        f"- {name}:{' ' + about[name] if about and about.get(name) else ''}\n"
+        + "\n".join(f"  - {value}: {sentence or '(adds no sentence)'}" for value, sentence in values.items())
         for name, values in options.items())
     prompt = config.fill_prompt("constrained/improver.txt", options=options_text,
                                 current_settings=json.dumps(current),
-                                current_prompt=to_prompt(current).strip(),
+                                current_prompt=render(current).strip(),
                                 past="\n".join(f"- {p['version']}: {json.dumps(p['tutor'])} "
                                                 f"({'kept' if p['accepted'] else 'not kept'}; "
                                                 f"optimization score {improver.score_text(p['opt'])})"
@@ -80,5 +89,5 @@ def propose(current: dict, opt_records: list, run_dir: Path, i: int, past: list)
     else:
         raise ValueError(f"{out_path}: {error}")
     (run_dir / "prompts" / f"v{i}.json").write_text(json.dumps(settings, indent=2) + "\n")
-    (run_dir / "prompts" / f"v{i}.txt").write_text(to_prompt(settings))
+    (run_dir / "prompts" / f"v{i}.txt").write_text(render(settings))
     return settings, usage
