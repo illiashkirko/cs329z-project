@@ -1,0 +1,15 @@
+{
+  "mode": "constrained",
+  "ablation": null,
+  "models": {
+    "tutor": "meta-llama/llama-3.1-8b-instruct",
+    "student": "google/gemini-3.5-flash-lite",
+    "judge": "google/gemini-3.1-flash-lite",
+    "improver": "anthropic/claude-sonnet-5.5"
+  },
+  "student_prompt": "student_strict.txt",
+  "reasoning_effort": {},
+  "val_split": "val90",
+  "rerun_current": true,
+  "accept_threshold": 0.07
+}

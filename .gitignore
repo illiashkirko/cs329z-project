@@ -12,6 +12,7 @@ runs/*
 !runs/code_no_past/
 !runs/code_no_comments/
 !runs/code_no_val_gate/
+!runs/constrained_earlier/
 !runs/final/
 !runs/human_eval/
 runs/human_eval/ratings.tmp

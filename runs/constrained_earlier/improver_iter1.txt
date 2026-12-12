@@ -1,0 +1,17 @@
+<analysis>
+Main failure patterns in the transcripts:
+1. The tutor hallucinates errors in correct steps or validates wrong ones. It says "that's correct" about wrong work (e.g. 5700 seconds, 1.5 weeks, 800) and invents mistakes in correct arithmetic. This hurts math_correctness and misconception scores.
+2. The tutor asks vague questions ("why did you do that?") that let the student restate the same reasoning without ever checking it against the problem. The conversation loops.
+3. The tutor gives away the answer or the operations directly, which hurts scaffolding. Sometimes it also loses track of the correct answer.
+4. The tutor doesn't pin down the specific misconception. It asks about steps that are fine.
+
+Likely fixes:
+- self_check questions have the student plug their answer back into the problem or compare it to the problem's conditions. This works well for errors like double counting, a forgotten person, or the wrong target quantity. It also gives the tutor something concrete to do besides invent errors.
+- conflict as the error approach shows the student a consequence that contradicts the problem, so the student finds the error without the tutor asserting a possibly wrong claim. It fits misconceptions like "800 for a month with only one missed day" or "60 - 100 = -40".
+- same_problem keeps the tutor on the problem's own numbers. Simpler-numbers or analogy examples risk new math errors, though they can help when the student is stuck.
+- moderate hint timing: if two hints don't help, name the wrong step but let the student redo it. This avoids endless loops without revealing the answer early. Patient hint timing risks long loops, and quick risks giving the answer away.
+- correct_only praise stops the tutor from praising wrong steps, which is a major source of the "validated incorrect logic" complaints.
+</analysis>
+<settings>
+{"question_style": "self_check", "error_approach": "conflict", "examples": "same_problem", "hint_timing": "moderate", "praise": "correct_only"}
+</settings>

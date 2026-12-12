@@ -1,0 +1,23 @@
+<analysis>
+Failure patterns in the transcripts:
+1. The tutor validates incorrect work ("You're right", "That's correct") and then contradicts itself. This hurts math_correctness.
+2. The tutor invents false claims, such as "the correct answer is 9" when it isn't, or asserting that addition is the wrong operation. It does this when it tries to point at an error without having located it.
+3. The tutor loops. It repeats the same circular question many times (transcripts 1, 2, 9) and never names the specific step. A student stuck on a misconception that is never named stays stuck.
+4. The tutor often leaks the answer or the exact operation anyway (transcripts 25–30). That still costs scaffolding.
+5. The prompt has no instruction to check the student's actual steps, so adaptation and misconception scores stay low.
+
+The earlier v1 (self_check, conflict, same_problem, moderate, correct_only) scored worse. Likely causes:
+- "Conflict" and "self_check" lead the tutor to invent contradictions.
+- The long hint delay of "moderate" lets the looping persist.
+- "correct_only" praise makes the tutor hunt for correct steps, and it often mislabels wrong ones as correct.
+
+Changes I'm making:
+- Use "quick" hint timing, so the tutor names the wrong step soon. This breaks the loops, helps misconception identification, and still lets the student redo the step.
+- Use "point" for error_approach, which directs the tutor at the specific step and fits a fast diagnosis.
+- Use "focused" questions about a single step or number. This reduces vague, circular questions and fits the multi-step arithmetic errors common here.
+- Use "same_problem" for examples. Simpler numbers or analogies sometimes introduce new errors, and the problem's own numbers keep the tutor grounded.
+- Use "neutral" praise. This avoids false validation such as "That's correct!" on wrong work.
+</analysis>
+<settings>
+{"question_style": "focused", "error_approach": "point", "examples": "same_problem", "hint_timing": "quick", "praise": "neutral"}
+</settings>

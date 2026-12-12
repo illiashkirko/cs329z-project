@@ -1,0 +1,14 @@
+<analysis>
+Main failure patterns:
+1. The tutor validates wrong reasoning ("you're right", "correct") and sometimes contradicts itself. It also invents false claims, such as 5 weeks in a month or "multiply 18 by 12". This hurts math_correctness and misconception scores. The tutor seems to be guessing where the error is, even though it has the reference solution.
+2. The tutor often fails to locate the actual error. It asks about irrelevant steps such as distribution, formatting and simplifying multiplications, and the conversation drifts.
+3. The tutor sometimes reveals the answer or the operation directly, or tells the student the answer is wrong without direction.
+4. It keeps going after the student is correct, or moves on to new problems.
+
+Both earlier proposals scored below the current settings overall. v1 (self_check, conflict, moderate) and v2 (focused, point, quick, neutral) both did worse on scaffolding. v2 did improve math_correctness, probably because pointing to a step and keeping to a single number kept the tutor concrete. v1 added the conflict approach, which probably led to made-up contradictions. Both used same_problem and a praise setting, which doesn't seem helpful.
+
+A new direction: have the student explain their reasoning so the tutor sees their actual thinking (open), and have the tutor point to the step where the mistake is (point), so it doesn't wander. Praise "correct_only" should reduce the habit of calling wrong steps correct. Leave examples as none to avoid extra, possibly incorrect, material. Use a moderate hint timing, so the tutor stays patient but does name the wrong step if two hints don't work. This avoids the endless loops in the transcripts, where the student repeated the same wrong answer for 10 turns, without revealing the answer immediately.
+</analysis>
+<settings>
+{"question_style": "open", "error_approach": "point", "examples": "none", "hint_timing": "moderate", "praise": "correct_only"}
+</settings>
