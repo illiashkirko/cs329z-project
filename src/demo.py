@@ -1,5 +1,5 @@
 """Free demo: replays the paper's three runs (prompt-only, combined and code, 8 steps each, in
-runs/r5_*) through the real improvement loop with every API call blocked, prints what happened
+runs/prompt_only, runs/combined, runs/code) through the real improvement loop with every API call blocked, prints what happened
 at each step, then writes an interactive viewer (runs/viewer.html) and opens it.
 
 Usage: python -m src.demo [--no-open]
@@ -18,9 +18,9 @@ from src import config, constrained, llm, loop
 from src.data import fmt_number, load_split, read_jsonl
 from src.evaluate import metrics
 
-RUNS = [(config.RUNS_DIR / "r5_prompt_only", "prompt_only", "Free"),
-        (config.RUNS_DIR / "r5_combined", "combined", "EM"),
-        (config.RUNS_DIR / "r5_code", "code", "Code")]
+RUNS = [(config.RUNS_DIR / "prompt_only", "prompt_only", "Free"),
+        (config.RUNS_DIR / "combined", "combined", "EM"),
+        (config.RUNS_DIR / "code", "code", "Code")]
 VIEWER_PATH = config.RUNS_DIR / "viewer.html"
 VIEWER_PROBLEMS = 30  # validation problems the viewer includes, to keep the page small
 TEMPLATE_PATH = Path(__file__).with_name("viewer_template.html")
@@ -31,7 +31,7 @@ def replay(run_dir: Path, mode: str) -> list:
     (API calls must be blocked by the caller), and return its history. The loop's own progress
     output is hidden."""
     if not (run_dir / "history.json").exists():
-        raise SystemExit(f"{run_dir} is missing: the demo replays the saved runs in runs/r5_*")
+        raise SystemExit(f"{run_dir} is missing: the demo replays the saved runs runs/prompt_only, runs/combined and runs/code")
     n_steps = len(json.loads((run_dir / "history.json").read_text())) - 1
     setup = loop.run_setup(run_dir)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

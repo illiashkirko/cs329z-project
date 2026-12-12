@@ -6,7 +6,7 @@
   scope, doesn't count.
 Also plots the best validation score so far against steps and against dollars.
 
-Usage: python -m src.budgets --runs r5_prompt_only r5_combined r5_code [--steps 5] [--money 5]
+Usage: python -m src.budgets --runs prompt_only combined code [--steps 5] [--money 5]
        [--name budgets] [--out final]
 Writes runs/<out>/<name>.md and runs/<out>/<name>.png (at most 4 runs per plot).
 """

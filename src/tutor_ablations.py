@@ -1,6 +1,6 @@
 """Tutor ablations (an analysis of what two found tutors rely on, not of the optimizer; for
-optimizer ablations see loop.ABLATIONS): remove one component of a round-5 tutor at a time and
-rerun the 50 held-out problems with the same student, judge and seed as runs/final_r5.
+optimizer ablations see loop.ABLATIONS): remove one component of a found tutor at a time and
+rerun the 50 held-out problems with the same student, judge and seed as runs/final.
 
 code v4 (code's 5-step pick), one change to its file per variant:
   no_diagnosis        no first-turn diagnosis call (nor the computer facts added to it)
@@ -17,7 +17,7 @@ combined v2 (combined's best, its first settings step): each of its 5 settings s
     python -m src.tutor_ablations --dry-run   # build and check the variants, no API calls
     python -m src.tutor_ablations             # run them (about $0.26 each); reruns reuse finished files
                                               # (no API calls or key needed once all exist)
-Writes runs/final_r5/tutor_ablations/: the variants, their held-out records and
+Writes runs/final/tutor_ablations/: the variants, their held-out records and
 tutor_ablations.md (each
 variant minus the full tutor, paired by problem).
 """
@@ -31,10 +31,10 @@ from src.analysis import paired
 from src.data import load_split, read_jsonl
 from src.evaluate import evaluate
 
-FINAL = config.RUNS_DIR / "final_r5"
+FINAL = config.RUNS_DIR / "final"
 OUT = FINAL / "tutor_ablations"
-CODE_RUN, CODE_VERSION = config.RUNS_DIR / "r5_code", "v4"
-COMBINED_RUN, COMBINED_ITER = config.RUNS_DIR / "r5_combined", 2
+CODE_RUN, CODE_VERSION = config.RUNS_DIR / "code", "v4"
+COMBINED_RUN, COMBINED_ITER = config.RUNS_DIR / "combined", 2
 
 # (variant, what is removed, [(text in v4.py, replacement)]); each text must occur exactly once
 CODE_EDITS = [
@@ -110,7 +110,7 @@ def build() -> dict:
               COMBINED_RUN / "prompts" / f"v{COMBINED_ITER}.json"]
     missing = [str(p) for p in needed if not p.exists()]
     if missing:
-        raise SystemExit("The ablations need the round-5 runs; missing: " + ", ".join(missing))
+        raise SystemExit("The ablations need the saved runs; missing: " + ", ".join(missing))
     code = (CODE_RUN / "prompts" / f"{CODE_VERSION}.py").read_text()
     design = json.loads((COMBINED_RUN / f"design_iter{COMBINED_ITER}.json").read_text())
     choice = json.loads((COMBINED_RUN / "prompts" / f"v{COMBINED_ITER}.json").read_text())
@@ -166,14 +166,14 @@ def main():
     if args.dry_run:
         print(f"{sum(len(r) - 1 for r in variants.values())} variants written to {OUT}")
         return
-    # the full tutors' records are the ones in runs/final_r5 (same split, student, judge, seed)
-    full_files = {f"code_{CODE_VERSION}": FINAL / f"heldout_r5_code_{CODE_VERSION}.jsonl",
-                  f"combined_v{COMBINED_ITER}": FINAL / f"heldout_r5_combined_v{COMBINED_ITER}.jsonl"}
+    # the full tutors' records are the ones in runs/final (same split, student, judge, seed)
+    full_files = {f"code_{CODE_VERSION}": FINAL / f"heldout_code_{CODE_VERSION}.jsonl",
+                  f"combined_v{COMBINED_ITER}": FINAL / f"heldout_combined_v{COMBINED_ITER}.jsonl"}
     missing = [str(p) for p in [*full_files.values(), FINAL / "heldout_original_prompt.jsonl"]
                if not p.exists()]
     if missing:
         raise SystemExit("Run the held-out evaluation first (python -m src.heldout ... --out "
-                         "final_r5 --all-current); missing: " + ", ".join(missing))
+                         "final --all-current); missing: " + ", ".join(missing))
     llm.prepare_calls([OUT / f"heldout_{tutor}_{name}.jsonl"
                        for tutor, rows in variants.items() for name, _, _ in rows[1:]])
     results = {}

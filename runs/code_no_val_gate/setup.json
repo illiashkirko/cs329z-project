@@ -1,6 +1,6 @@
 {
   "mode": "code",
-  "ablation": "no_past",
+  "ablation": "no_val_gate",
   "limit": null,
   "models": {
     "tutor": "meta-llama/llama-3.1-8b-instruct",
@@ -17,6 +17,6 @@
   "rerun_current": true,
   "accept_threshold": 0.0,
   "reuse_current_opt": true,
-  "steps_copied_from": "r5_code",
+  "steps_copied_from": "code",
   "steps_copied": 1
 }

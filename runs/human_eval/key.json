@@ -1,6 +1,6 @@
 {
  "item1": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000664",
   "judge": {
    "math_correctness": 4,
@@ -10,7 +10,7 @@
   }
  },
  "item2": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000657",
   "judge": {
    "math_correctness": 1,
@@ -30,7 +30,7 @@
   }
  },
  "item4": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000043",
   "judge": {
    "math_correctness": 2,
@@ -70,7 +70,7 @@
   }
  },
  "item8": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000880",
   "judge": {
    "math_correctness": 5,
@@ -80,7 +80,7 @@
   }
  },
  "item9": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000880",
   "judge": {
    "math_correctness": 4,
@@ -90,7 +90,7 @@
   }
  },
  "item10": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "6000066",
   "judge": {
    "math_correctness": 2,
@@ -100,7 +100,7 @@
   }
  },
  "item11": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000454",
   "judge": {
    "math_correctness": 1,
@@ -110,7 +110,7 @@
   }
  },
  "item12": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000454",
   "judge": {
    "math_correctness": 2,
@@ -140,7 +140,7 @@
   }
  },
  "item15": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "6000066",
   "judge": {
    "math_correctness": 1,
@@ -150,7 +150,7 @@
   }
  },
  "item16": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000843",
   "judge": {
    "math_correctness": 1,
@@ -160,7 +160,7 @@
   }
  },
  "item17": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000709",
   "judge": {
    "math_correctness": 2,
@@ -170,7 +170,7 @@
   }
  },
  "item18": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000892",
   "judge": {
    "math_correctness": 4,
@@ -180,7 +180,7 @@
   }
  },
  "item19": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000664",
   "judge": {
    "math_correctness": 3,
@@ -190,7 +190,7 @@
   }
  },
  "item20": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000043",
   "judge": {
    "math_correctness": 2,
@@ -200,7 +200,7 @@
   }
  },
  "item21": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000709",
   "judge": {
    "math_correctness": 2,
@@ -210,7 +210,7 @@
   }
  },
  "item22": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000892",
   "judge": {
    "math_correctness": 2,
@@ -220,7 +220,7 @@
   }
  },
  "item23": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000657",
   "judge": {
    "math_correctness": 4,
@@ -230,7 +230,7 @@
   }
  },
  "item24": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000657",
   "judge": {
    "math_correctness": 1,
@@ -240,7 +240,7 @@
   }
  },
  "item25": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000709",
   "judge": {
    "math_correctness": 2,
@@ -260,7 +260,7 @@
   }
  },
  "item27": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000356",
   "judge": {
    "math_correctness": 1,
@@ -270,7 +270,7 @@
   }
  },
  "item28": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000880",
   "judge": {
    "math_correctness": 4,
@@ -280,7 +280,7 @@
   }
  },
  "item29": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000843",
   "judge": {
    "math_correctness": 2,
@@ -290,7 +290,7 @@
   }
  },
  "item30": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000356",
   "judge": {
    "math_correctness": 3,
@@ -300,7 +300,7 @@
   }
  },
  "item31": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000664",
   "judge": {
    "math_correctness": 3,
@@ -320,7 +320,7 @@
   }
  },
  "item33": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "6000066",
   "judge": {
    "math_correctness": 2,
@@ -330,7 +330,7 @@
   }
  },
  "item34": {
-  "tutor": "r5_combined_v5",
+  "tutor": "combined_v5",
   "scenario_id": "5000454",
   "judge": {
    "math_correctness": 1,
@@ -340,7 +340,7 @@
   }
  },
  "item35": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000356",
   "judge": {
    "math_correctness": 4,
@@ -370,7 +370,7 @@
   }
  },
  "item38": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000043",
   "judge": {
    "math_correctness": 4,
@@ -380,7 +380,7 @@
   }
  },
  "item39": {
-  "tutor": "r5_prompt_only_v5",
+  "tutor": "prompt_only_v5",
   "scenario_id": "5000843",
   "judge": {
    "math_correctness": 4,
@@ -390,7 +390,7 @@
   }
  },
  "item40": {
-  "tutor": "r5_code_v4",
+  "tutor": "code_v4",
   "scenario_id": "5000892",
   "judge": {
    "math_correctness": 2,

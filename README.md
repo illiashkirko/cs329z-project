@@ -36,8 +36,8 @@ python -m src.demo      # replay the paper's three runs with every API call bloc
 python -m src.figures   # rebuild the paper's tables and figures from the saved results
 ```
 
-`python -m src.demo` reruns the real improvement loop on the saved runs (`runs/r5_prompt_only`,
-`runs/r5_combined`, `runs/r5_code`). Every conversation, judge score and Claude reply comes from 
+`python -m src.demo` reruns the real improvement loop on the saved runs (`runs/prompt_only`,
+`runs/combined`, `runs/code`). Every conversation, judge score and Claude reply comes from 
 the saved files, and every keep decision is made again: the replay reproduces the paper's runs exactly. 
 For each step it prints the current tutor's score, the first line of Claude's diagnosis, 
 the change Claude made, the candidate's validation score and whether it was kept. 
@@ -46,64 +46,48 @@ Claude's full analysis and proposal at each step, and 30 validation problems wit
 versions side by side. 
 `python -m src.figures` rewrites `report/figures/` with the same files that are committed.
 
-### 2. A quick experiment with an API key (about $0.20, a few minutes)
+### 2. A quick experiment with an API key (about $0.10, a few minutes)
 
 Copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (an [OpenRouter](https://openrouter.ai)
-key). `CS329Z_BUDGET_USD` in `.env` stops all API calls once total spending (logged in
-`runs/ledger.jsonl`) reaches it.
+key). Then run one step of the improvement loop on 3 problems per split:
 
 ```bash
-# (a) The original tutor and the best tutor the agent found (combined v2) on the same
-#     10 held-out problems (~$0.05 each). Each prints the mean judge score and student success.
-python -m src.evaluate --prompt prompts/prompt_only/tutor_v0.txt --split heldout --limit 10 \
-    --out runs/quick/original_prompt.jsonl
-python -m src.evaluate --prompt runs/r5_combined/prompts/v2.txt --split heldout --limit 10 \
-    --out runs/quick/combined_v2.jsonl
-
-# (b) The improvement loop end to end: one code-mode step on the first 3 problems of each
-#     split (~$0.10). Prints the baseline, the candidate's validation score and the keep
-#     decision; Claude's reply is in runs/quick_loop/improver_iter1.txt, its code in prompts/v1.py.
-python -m src.loop --run-id quick_loop --mode code --steps 1 --limit 3
+python -m src.loop --run-id quick --mode code --steps 1 --limit 3
 ```
 
-On these 10 problems, the paper's saved results (`runs/final_r5/heldout_*.jsonl`) give the
-original prompt 2.35 (student success 80%) and combined v2 3.08 (90%). Every tutor and student
-call uses a fixed seed and the judge runs at temperature 0, but hosted models are not bitwise
-deterministic, so a fresh run gives somewhat different numbers. Add `--show` to an evaluate
-command to print each conversation with the judge's scores and comment. Any saved tutor runs
-the same way: `runs/r5_<mode>/prompts/v<N>.txt` (prompt-only and combined) or `.py` (code);
-`--prompt none` is the no-tutor baseline. Rerunning a command reuses its output file instead of
-calling the API again; use a new `--out` or `--run-id` to run it afresh.
+It prints the original tutor's validation score, then the score of Claude's new tutor and
+whether it was kept. Claude's analysis is in `runs/quick/improver_iter1.txt` and its new tutor in
+`runs/quick/prompts/v1.py`. Use `--mode prompt_only` or `--mode combined` for the other modes.
 
 ## Reproducing the paper
 
 ### Tables and figures from the saved results
 
-The paper's runs and held-out results are included: `runs/r5_prompt_only`, `runs/r5_combined`,
-`runs/r5_code`, the optimizer ablations `runs/r5_code_no_*`, and `runs/final_r5`. These commands
+The paper's runs and held-out results are included: `runs/prompt_only`, `runs/combined`,
+`runs/code`, the optimizer ablations `runs/code_no_*`, and `runs/final`. These commands
 rebuild every table and figure from them without any API call (the outputs are identical to
 the committed files):
 
 ```bash
-python -m src.heldout --runs r5_prompt_only r5_combined r5_code --out final_r5 --all-current
-python -m src.budgets --runs r5_prompt_only r5_combined r5_code --out final_r5
-python -m src.budgets --runs r5_prompt_only r5_combined r5_code --out final_r5 \
+python -m src.heldout --runs prompt_only combined code --out final --all-current
+python -m src.budgets --runs prompt_only combined code --out final
+python -m src.budgets --runs prompt_only combined code --out final \
     --steps 8 --money 9 --name budgets_full
-python -m src.analysis --runs r5_prompt_only r5_combined r5_code --out final_r5
-python -m src.heldout --runs r5_code_no_past r5_code_no_comments r5_code_no_val_gate \
-    --out final_r5 --steps 5 --money 100 --summary optimizer_ablations_summary.md
+python -m src.analysis --runs prompt_only combined code --out final
+python -m src.heldout --runs code_no_past code_no_comments code_no_val_gate \
+    --out final --steps 5 --money 100 --summary optimizer_ablations_summary.md
 python -m src.tutor_ablations
 python -m src.figures
-python -m src.loop --run-id r5_code --mode code --replay   # replay one run's decisions
+python -m src.loop --run-id code --mode code --replay   # replay one run's decisions
 ```
 
 | Output | Contents |
 |---|---|
-| `runs/final_r5/summary.md` | held-out results of every kept tutor, and of each mode's pick at every budget |
-| `runs/final_r5/budgets.md`, `budgets_full.md` (+ `.png`) | the picks at 5 steps and $5, and at 8 steps and $9 |
-| `runs/final_r5/analysis.md` | keeps, repeated evaluations (noise), costs per agent, code tutors' calls, held-out intervals |
-| `runs/final_r5/optimizer_ablations_summary.md` | optimizer ablations on held-out |
-| `runs/final_r5/tutor_ablations/tutor_ablations.md` | tutor ablations on held-out |
+| `runs/final/summary.md` | held-out results of every kept tutor, and of each mode's pick at every budget |
+| `runs/final/budgets.md`, `budgets_full.md` (+ `.png`) | the picks at 5 steps and $5, and at 8 steps and $9 |
+| `runs/final/analysis.md` | keeps, repeated evaluations (noise), costs per agent, code tutors' calls, held-out intervals |
+| `runs/final/optimizer_ablations_summary.md` | optimizer ablations on held-out |
+| `runs/final/tutor_ablations/tutor_ablations.md` | tutor ablations on held-out |
 | `report/figures/` | the paper's figures (`fig_*.png`) and tables (`tab_*.md`, `tab_*.tex`) |
 
 Any run replays the same way (`--mode` is the run's mode: `prompt_only`, `combined` or `code`).
@@ -129,8 +113,8 @@ python -m src.heldout --runs my_code_no_past my_code_no_comments my_code_no_val_
 current tutor), which every mode makes identically; `src.combined --from` copies prompt-only's
 step 1, which is also combined's first free step; an ablated run copies only the steps it shares
 with the full run (step 1 for no memory and no validation gate, none for no judge comments).
-The tutor ablations (`src/tutor_ablations.py`) and figures (`src/figures.py`) read the `r5_*`
-runs and `runs/final_r5`; point their constants at other runs to use them there. Rerunning a
+The tutor ablations (`src/tutor_ablations.py`) and figures (`src/figures.py`) read the saved
+runs and `runs/final`; point their constants at other runs to use them there. Rerunning a
 command resumes: finished evaluations and Claude replies are reused.
 
 ### Human check of the judge (local, no API calls)
@@ -162,7 +146,7 @@ every answer, one just gives the answer away) should get low scores, e.g.
 | Human evaluation | `src/human_eval.py` + `src/human_eval.html` |
 | Infrastructure | `src/llm.py` (OpenRouter client, cost ledger, budget stop, call blocking for replays) |
 | Prompts | `prompts/`: student, judge, and each mode's starting tutor and agent prompt |
-| Results | `runs/r5_*` (the paper's runs), `runs/final_r5` (held-out results and summaries), `runs/human_eval`, `report/figures` |
+| Results | `runs/prompt_only`, `runs/combined`, `runs/code`, `runs/code_no_*` (the paper's runs), `runs/final` (held-out results and summaries), `runs/human_eval`, `report/figures` |
 | Tests | `tests/` (a fake LLM, no API calls) |
 
 ## Settings

@@ -7,7 +7,7 @@
 - code tutors: how many tutor-model calls each turn really made, and code crashes;
 - held-out: each tutor minus the original prompt, paired by problem, with a 95% interval.
 
-Usage: python -m src.analysis --runs r5_prompt_only r5_combined r5_code [--out final]
+Usage: python -m src.analysis --runs prompt_only combined code [--out final]
 Writes runs/<out>/analysis.md, and reads the held-out files there (src/heldout.py --out).
 """
 

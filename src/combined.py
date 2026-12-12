@@ -7,8 +7,8 @@ Claude picks one value per setting.
 
 The first free steps do exactly what a prompt-only run's first steps do, so a new combined run
 can copy them from a prompt-only run with the same setup, then run the rest:
-    python -m src.combined --from r5_prompt_only --run-id r5_combined
-    python -m src.loop --run-id r5_combined --mode combined
+    python -m src.combined --from prompt_only --run-id combined
+    python -m src.loop --run-id combined --mode combined
 
 A settings step saves its design (design_iter{i}.json, from Claude's reply in
 design_call_iter{i}.txt), prompts/v{i}.json and prompts/v{i}.txt; a design call whose reply is

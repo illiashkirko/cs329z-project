@@ -1,5 +1,5 @@
 """One step of the code loop as four plain, terminal-style slides (everything is shown at
-once). All of it comes from the saved run runs/r5_code (step
+once). All of it comes from the saved run runs/code (step
 2, the first change the run kept); no API calls are made:
 1. the current tutor (the original prompt) on one validation problem, and the judge's score;
 2. the one call to Claude: what it is given, and its reply (an analysis, then the new code);
@@ -22,7 +22,7 @@ from src import config
 from src.data import fmt_number, load_split, read_jsonl
 from src.evaluate import metrics
 
-RUN = config.RUNS_DIR / "r5_code"
+RUN = config.RUNS_DIR / "code"
 STEP = 2
 PROBLEM = "5000864"
 OUT = config.RUNS_DIR / "demo_step.html"

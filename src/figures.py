@@ -1,4 +1,4 @@
-"""Figures and the budget table for the paper, from the round-5 runs and their held-out results
+"""Figures and the budget table for the paper, from the paper's runs and their held-out results
 (no API calls).
 
     python -m src.figures [--out report/figures]
@@ -23,7 +23,7 @@ Writes a .png of each figure (300 dpi; the paper includes the PNGs):
                    src.tutor_ablations first); * marks a change whose 95% interval excludes 0.
                    tab_tutor_ablations.md/.tex has the same numbers as a table.
   fig_optimizer_ablations  held-out gain of the best tutor within 5 steps found by the full
-                   optimizer (r5_code) and by the code-mode optimizer with one part removed
+                   optimizer (code) and by the code-mode optimizer with one part removed
                    (loop.ABLATIONS: memory, judge comments, validation gate); * as above.
                    tab_optimizer_ablations.md/.tex has their judge scores, change against
                    the full optimizer and success.
@@ -47,13 +47,13 @@ from src import budgets, config, heldout  # noqa: E402
 from src.analysis import paired, tutor_states_answer  # noqa: E402
 from src.data import load_split, read_jsonl  # noqa: E402
 
-FINAL = config.RUNS_DIR / "final_r5"
+FINAL = config.RUNS_DIR / "final"
 # (run, label, color, marker): categorical slots 1-3, validated all-pairs for colour vision
 # deficiency; the marker is a second channel for grayscale print
 # Labels: the free rewrite (prompt_only), the EM rewrite (combined) and the code rewrite (code)
-MODES = [("r5_prompt_only", "Free", "#257de0", "o"),
-         ("r5_combined", "EM", "#00b894", "^"),
-         ("r5_code", "Code", "#f47230", "s")]
+MODES = [("prompt_only", "Free", "#257de0", "o"),
+         ("combined", "EM", "#00b894", "^"),
+         ("code", "Code", "#f47230", "s")]
 INK, BASELINE = "#222222", "#8c8c8c"
 FULL_WIDTH = 5.5  # inches, the ICLR text width
 
@@ -344,13 +344,13 @@ def fig_dimensions(out: Path):
     save(fig, out, "fig_dimensions")
 
 
-# per ablated tutor: (mode label, run, version, file prefix in runs/final_r5/tutor_ablations,
+# per ablated tutor: (mode label, run, version, file prefix in runs/final/tutor_ablations,
 # panel title, {variant: label}). The three variants with the largest held-out drop per tutor;
-# the rest are in runs/final_r5/tutor_ablations/tutor_ablations.md.
-TUTOR_ABLATIONS = [("EM", "r5_combined", "v2", "combined_v2", "one setting removed",
+# the rest are in runs/final/tutor_ablations/tutor_ablations.md.
+TUTOR_ABLATIONS = [("EM", "combined", "v2", "combined_v2", "one setting removed",
               {"keep_diagnose": "Diagnose first wrong step", "keep_verify": "Verify claims",
                "keep_ending": "Confirm and stop"}),
-             ("Code", "r5_code", "v4", "code_v4", "one part removed",
+             ("Code", "code", "v4", "code_v4", "one part removed",
               {"no_diagnosis": "Diagnosis call", "no_status": "Status block",
                "no_output_check": "Output check and redraft"})]
 
@@ -418,10 +418,10 @@ def table_tutor_ablations(out: Path):
 
 
 # optimizer ablations (src/loop.py ABLATIONS): (run, label), each compared at the same step
-# budget with the full optimizer, r5_code. The runs are made with the commands in src/loop.py.
-OPTIMIZER_ABLATIONS = [("r5_code", "Full optimizer"), ("r5_code_no_past", "No memory"),
-                       ("r5_code_no_comments", "No judge comments"),
-                       ("r5_code_no_val_gate", "No validation gate")]
+# budget with the full optimizer, code. The runs are made with the commands in src/loop.py.
+OPTIMIZER_ABLATIONS = [("code", "Full optimizer"), ("code_no_past", "No memory"),
+                       ("code_no_comments", "No judge comments"),
+                       ("code_no_val_gate", "No validation gate")]
 ABLATION_STEPS = 5
 
 
@@ -445,7 +445,7 @@ def optimizer_rows() -> list:
 def fig_optimizer_ablations(out: Path):
     """Held-out gain over the original prompt of each optimizer's best tutor within 5 steps."""
     rows = optimizer_rows()
-    color = next(c for run, _, c, _ in MODES if run == "r5_code")
+    color = next(c for run, _, c, _ in MODES if run == "code")
     fig, ax = plt.subplots(figsize=(FULL_WIDTH, 1.45))
     for i, (_, _, _, m, half, *_) in enumerate(rows):
         # the full optimizer solid, the ablations in a light tint of the same colour
@@ -498,7 +498,7 @@ def main():
               *(config.RUNS_DIR / run / "history.json" for run, _ in OPTIMIZER_ABLATIONS)]
     missing = [str(p) for p in needed if not p.exists()]
     if missing:
-        raise SystemExit("The figures are drawn from the round-5 results; missing: "
+        raise SystemExit("The figures are drawn from the saved results; missing: "
                          + ", ".join(missing))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

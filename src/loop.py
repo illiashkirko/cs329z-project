@@ -8,15 +8,15 @@ Rerunning the same command resumes: finished evaluations and improver calls are 
 --limit N uses only the first N problems of each split: a cheap check that the whole loop runs
 (e.g. --steps 1 --limit 3 costs about $0.10), not an experiment.
 --replay reruns a finished run from its saved files with all API calls blocked, e.g.
-    python -m src.loop --run-id r5_code --mode code --replay
+    python -m src.loop --run-id code --mode code --replay
 --ablation removes one part of the optimizer (see ABLATIONS). The paper's optimizer ablations
-are 5-step code runs that share what they can with r5_code:
-    python -m src.loop --run-id r5_code_no_past --mode code --steps 5 --ablation no_past \
-        --copy-steps-from r5_code
-    python -m src.loop --run-id r5_code_no_val_gate --mode code --steps 5 \
-        --ablation no_val_gate --copy-steps-from r5_code
-    python -m src.loop --run-id r5_code_no_comments --mode code --steps 5 \
-        --ablation no_comments --start-from r5_code
+are 5-step code runs that share what they can with code:
+    python -m src.loop --run-id code_no_past --mode code --steps 5 --ablation no_past \
+        --copy-steps-from code
+    python -m src.loop --run-id code_no_val_gate --mode code --steps 5 \
+        --ablation no_val_gate --copy-steps-from code
+    python -m src.loop --run-id code_no_comments --mode code --steps 5 \
+        --ablation no_comments --start-from code
 
 A new run records its setup (models, validation split, ...) in setup.json, and a run is only
 resumed with the same setup. A run folder without setup.json (made by calling run() directly,
@@ -252,7 +252,7 @@ def main():
     parser = argparse.ArgumentParser()
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--run-id", help="run folder under runs/")
-    target.add_argument("--run-dir", type=Path, help="any run folder, e.g. runs/r5_code")
+    target.add_argument("--run-dir", type=Path, help="any run folder, e.g. runs/code")
     parser.add_argument("--mode", required=True, choices=list(MODES))
     parser.add_argument("--steps", type=int,
                         help=f"optimization steps (default: the same for every mode, "

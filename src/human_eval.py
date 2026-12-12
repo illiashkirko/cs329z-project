@@ -1,6 +1,6 @@
 """Human check of the LLM judge, run locally (no API calls).
 
-    python -m src.human_eval sample [--problems 10] [--tutors original_prompt r5_code_v4 ...]
+    python -m src.human_eval sample [--problems 10] [--tutors original_prompt code_v4 ...]
     python -m src.human_eval serve [--port 8000] [--blind]   # then open http://localhost:8000
     python -m src.human_eval report
 
@@ -31,7 +31,7 @@ from src import config
 from src.data import fmt_number, load_split, read_jsonl
 
 FOLDER = config.RUNS_DIR / "human_eval"
-TUTORS = ["original_prompt", "r5_prompt_only_v5", "r5_code_v4", "r5_combined_v5"]  # 5-step picks
+TUTORS = ["original_prompt", "prompt_only_v5", "code_v4", "combined_v5"]  # 5-step picks
 PAGE = Path(__file__).with_name("human_eval.html")
 
 
@@ -219,7 +219,7 @@ def main():
     """sample, serve or report (see the module docstring)."""
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["sample", "serve", "report"])
-    parser.add_argument("--final", default="final_r5", help="held-out folder in runs/")
+    parser.add_argument("--final", default="final", help="held-out folder in runs/")
     parser.add_argument("--tutors", nargs="+", default=TUTORS, help="held-out file stems")
     parser.add_argument("--problems", type=int, default=10)
     parser.add_argument("--port", type=int, default=8000)

@@ -8,11 +8,11 @@ A run's best tutors are its best within the step budget and within the money bud
 step or money budget has held-out results, and the summary adds a table of the held-out results
 at every step budget and every whole-dollar money budget.
 
-Usage: python -m src.heldout --runs r5_prompt_only r5_combined r5_code [--steps 5] [--money 5]
+Usage: python -m src.heldout --runs prompt_only combined code [--steps 5] [--money 5]
        [--all-current] [--summary summary.md] [--out final]
 Rerunning reuses finished files; when they all exist no API calls are made (and no API key is
 needed), e.g. to rebuild the paper's summary from the shared results:
-    python -m src.heldout --runs r5_prompt_only r5_combined r5_code --out final_r5 --all-current
+    python -m src.heldout --runs prompt_only combined code --out final --all-current
 Writes runs/<out>/summary.md (default runs/final/). Use a separate --out for runs with another
 student or judge, so no file of the other runs is reused.
 """

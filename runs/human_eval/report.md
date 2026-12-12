@@ -10,9 +10,9 @@
 
 | tutor | items | human overall | judge overall |
 |---|---|---|---|
+| code_v4 | 10 | 2.85 | 2.42 |
+| combined_v5 | 10 | 2.77 | 2.40 |
 | original_prompt | 10 | 2.48 | 2.25 |
-| r5_code_v4 | 10 | 2.85 | 2.42 |
-| r5_combined_v5 | 10 | 2.77 | 2.40 |
-| r5_prompt_only_v5 | 10 | 2.50 | 2.38 |
+| prompt_only_v5 | 10 | 2.50 | 2.38 |
 
 Pairs of tutors on the same problem: the judge orders 43 of 49 the same way as the human (88%); 11 pairs tied for one of them.

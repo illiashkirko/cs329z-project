@@ -1,7 +1,6 @@
 {
-  "mode": "code",
-  "ablation": "no_val_gate",
-  "limit": null,
+  "mode": "combined",
+  "ablation": null,
   "models": {
     "tutor": "meta-llama/llama-3.1-8b-instruct",
     "student": "google/gemini-3.5-flash-lite",
@@ -17,6 +16,7 @@
   "rerun_current": true,
   "accept_threshold": 0.0,
   "reuse_current_opt": true,
-  "steps_copied_from": "r5_code",
-  "steps_copied": 1
+  "free_steps": 1,
+  "alternate": true,
+  "free_steps_copied_from": "prompt_only"
 }
